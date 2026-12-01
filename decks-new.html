@@ -1838,6 +1838,118 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: opacity 0.18s ease;
+    }
+    /* 輪播封面 → sheet 封面延續飛入 */
+    .deck-sheet-cover-fly {
+      position: fixed;
+      z-index: 90;
+      overflow: hidden;
+      pointer-events: none;
+      background: #1a1430;
+      box-shadow:
+        0 0 0 3px #fff,
+        0 0 0 6px rgba(190, 170, 255, 0.55),
+        0 24px 44px rgba(40, 20, 80, 0.38);
+      will-change: left, top, width, height, border-radius, box-shadow;
+      transform: translateZ(0);
+    }
+    .deck-sheet-cover-fly.is-animating {
+      transition:
+        left 0.42s var(--ease),
+        top 0.42s var(--ease),
+        width 0.42s var(--ease),
+        height 0.42s var(--ease),
+        border-radius 0.42s var(--ease),
+        box-shadow 0.42s ease;
+      box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.85),
+        0 12px 28px rgba(60, 50, 120, 0.22);
+    }
+    .deck-sheet-cover-fly img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 8%;
+      display: block;
+    }
+    .deck-sheet.is-cover-handoff .deck-sheet-cover img {
+      opacity: 0;
+    }
+    .deck-slide.is-handoff-source .deck-slide-inner {
+      opacity: 0.2;
+      transition: opacity 0.28s ease;
+    }
+    /* 開啟時骨架：先畫輕量殼，延後重算分析／卡表 */
+    .deck-sheet.is-skeleton .deck-sheet-check {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .deck-sheet-skel {
+      display: block;
+      border-radius: 12px;
+      background: linear-gradient(
+        105deg,
+        rgba(255, 255, 255, 0.32) 0%,
+        rgba(255, 255, 255, 0.58) 46%,
+        rgba(255, 255, 255, 0.32) 78%
+      );
+      background-size: 220% 100%;
+      animation: sheetSkelShimmer 1.15s ease-in-out infinite;
+    }
+    .deck-sheet-skel.is-line {
+      height: 0.72rem;
+      margin: 0.38rem 0;
+      max-width: 92%;
+    }
+    .deck-sheet-skel.is-line.is-short { max-width: 58%; }
+    .deck-sheet-skel.is-block {
+      height: 8.2rem;
+      width: 100%;
+    }
+    .deck-sheet-skel.is-card-row {
+      height: 6.4rem;
+      margin-bottom: 0.7rem;
+    }
+    .deck-sheet-skel.is-chip {
+      display: inline-block;
+      width: 3.8rem;
+      height: 1.15rem;
+      border-radius: 999px;
+      margin: 0 0.35rem 0.2rem 0;
+      vertical-align: middle;
+    }
+    .deck-sheet-skel.is-stat {
+      height: 3.6rem;
+      border-radius: 14px;
+    }
+    @keyframes sheetSkelShimmer {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+    .deck-sheet.is-content-in .deck-sheet-section.is-analyze,
+    .deck-sheet.is-content-in .deck-sheet-section.is-cards,
+    .deck-sheet.is-content-in .deck-sheet-main-tabs,
+    .deck-sheet.is-content-in .deck-sheet-inline-stats {
+      animation: sheetContentIn 0.4s var(--ease) both;
+    }
+    .deck-sheet.is-content-in .deck-sheet-section.is-cards {
+      animation-delay: 0.05s;
+    }
+    @keyframes sheetContentIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .deck-sheet-cover-fly,
+      .deck-sheet-cover-fly.is-animating { transition: none !important; }
+      .deck-sheet-skel { animation: none; }
+      .deck-sheet.is-content-in .deck-sheet-section.is-analyze,
+      .deck-sheet.is-content-in .deck-sheet-section.is-cards,
+      .deck-sheet.is-content-in .deck-sheet-main-tabs,
+      .deck-sheet.is-content-in .deck-sheet-inline-stats {
+        animation: none;
+      }
     }
     .deck-sheet-meta h3 {
       margin: 0 0 0.3rem;
@@ -5716,8 +5828,12 @@
         unsavedHintTimer: null,
         leavePromptOpen: false,
         suppressDraftPersist: false,
-        pickOpen: false
+        pickOpen: false,
+        openGen: 0,
+        heavyRenderTimer: null,
+        coverHandoffTimer: null
       };
+      var sheetCoverFlyEl = null;
 
       var SHEET_EFFECT_KEYS = [
         { id: 'brainstorm', label: 'Brainstorm', patterns: [/ブレイン/i, /集中/i, /brainstorm/i] },
@@ -8216,6 +8332,184 @@
         }
       }
 
+      function getActiveSlideCoverImg() {
+        var slide = track && track.querySelector('.deck-slide.is-active');
+        return slide ? slide.querySelector('img') : null;
+      }
+
+      function getSheetCoverTargetCandidates() {
+        return [
+          document.querySelector('#deckSheet .deck-sheet-cover.is-mobile-cover'),
+          document.querySelector('#deckSheet .deck-sheet-desk-col.is-left .deck-sheet-cover')
+        ];
+      }
+
+      function clearSheetCoverHandoff() {
+        if (sheetState.coverHandoffTimer) {
+          clearTimeout(sheetState.coverHandoffTimer);
+          sheetState.coverHandoffTimer = null;
+        }
+        if (sheetCoverFlyEl && sheetCoverFlyEl.parentNode) {
+          sheetCoverFlyEl.parentNode.removeChild(sheetCoverFlyEl);
+        }
+        sheetCoverFlyEl = null;
+        if (sheetEl) sheetEl.classList.remove('is-cover-handoff');
+        Array.prototype.forEach.call(document.querySelectorAll('.deck-slide.is-handoff-source'), function (el) {
+          el.classList.remove('is-handoff-source');
+        });
+      }
+
+      function measureSheetCoverTargetRect() {
+        if (!sheetEl) return null;
+        var wasOpen = sheetEl.classList.contains('is-open');
+        var prevTransition = sheetEl.style.transition;
+        sheetEl.style.transition = 'none';
+        sheetEl.classList.add('is-open');
+        void sheetEl.offsetWidth;
+        var rect = null;
+        var candidates = getSheetCoverTargetCandidates();
+        for (var i = 0; i < candidates.length; i++) {
+          var el = candidates[i];
+          if (!el) continue;
+          var r = el.getBoundingClientRect();
+          if (r.width >= 8 && r.height >= 8) {
+            rect = r;
+            break;
+          }
+        }
+        if (!wasOpen) sheetEl.classList.remove('is-open');
+        sheetEl.style.transition = prevTransition;
+        void sheetEl.offsetWidth;
+        return rect;
+      }
+
+      function playSheetCoverHandoff(coverUrl) {
+        clearSheetCoverHandoff();
+        if (prefersReducedMotion() || !coverUrl) return;
+        var srcImg = getActiveSlideCoverImg();
+        if (!srcImg || !srcImg.getAttribute('src')) return;
+        var first = srcImg.getBoundingClientRect();
+        if (first.width < 8 || first.height < 8) return;
+        var last = measureSheetCoverTargetRect();
+        if (!last || last.width < 8 || last.height < 8) return;
+
+        sheetEl.classList.add('is-cover-handoff');
+        var slide = track && track.querySelector('.deck-slide.is-active');
+        if (slide) slide.classList.add('is-handoff-source');
+
+        var fly = document.createElement('div');
+        fly.className = 'deck-sheet-cover-fly';
+        fly.setAttribute('aria-hidden', 'true');
+        var img = document.createElement('img');
+        img.src = coverUrl;
+        img.alt = '';
+        img.decoding = 'async';
+        fly.appendChild(img);
+        document.body.appendChild(fly);
+        sheetCoverFlyEl = fly;
+
+        fly.style.left = first.left + 'px';
+        fly.style.top = first.top + 'px';
+        fly.style.width = first.width + 'px';
+        fly.style.height = first.height + 'px';
+        fly.style.borderRadius = '14px';
+        void fly.offsetWidth;
+
+        requestAnimationFrame(function () {
+          if (sheetCoverFlyEl !== fly) return;
+          fly.classList.add('is-animating');
+          fly.style.left = last.left + 'px';
+          fly.style.top = last.top + 'px';
+          fly.style.width = last.width + 'px';
+          fly.style.height = last.height + 'px';
+          fly.style.borderRadius = '12px';
+        });
+
+        sheetState.coverHandoffTimer = setTimeout(function () {
+          sheetState.coverHandoffTimer = null;
+          if (sheetCoverFlyEl === fly && fly.parentNode) fly.parentNode.removeChild(fly);
+          if (sheetCoverFlyEl === fly) sheetCoverFlyEl = null;
+          if (sheetEl) sheetEl.classList.remove('is-cover-handoff');
+          if (slide) slide.classList.remove('is-handoff-source');
+        }, 460);
+      }
+
+      function renderDeckSheetSkeleton(raw) {
+        if (!sheetEl || !raw) return;
+        var vm = toViewModel(raw);
+        sheetEl.classList.add('is-skeleton');
+        sheetEl.classList.remove('is-content-in');
+        sheetEl.classList.toggle('is-edit', false);
+        document.getElementById('deckSheetKicker').textContent = '檢視牌組';
+        document.getElementById('deckSheetTitle').textContent = vm.title;
+        document.getElementById('deckSheetName').textContent = vm.title;
+        document.getElementById('deckSheetDesc').textContent = vm.desc || '載入中…';
+        var introText = document.getElementById('deckSheetIntroText');
+        if (introText) introText.textContent = vm.desc || '—';
+        var badge = document.getElementById('deckSheetCompBadge');
+        if (badge) badge.hidden = !vm.competitive;
+        setSheetCoverImg(
+          document.getElementById('deckSheetCover'),
+          vm.cover,
+          vm.coverFallback || ''
+        );
+        setSheetCoverImg(
+          document.getElementById('deckSheetCoverMobile'),
+          vm.cover,
+          vm.coverFallback || ''
+        );
+        var inlineStats = document.getElementById('deckSheetInlineStats');
+        if (inlineStats) {
+          inlineStats.innerHTML =
+            '<span class="deck-sheet-skel is-chip"></span>' +
+            '<span class="deck-sheet-skel is-chip"></span>' +
+            '<span class="deck-sheet-skel is-chip"></span>';
+        }
+        document.getElementById('deckSheetChips').innerHTML =
+          '<span class="deck-sheet-skel is-chip"></span>' +
+          '<span class="deck-sheet-skel is-chip"></span>';
+        document.getElementById('deckSheetStats').innerHTML =
+          '<div class="deck-sheet-skel is-stat"></div>' +
+          '<div class="deck-sheet-skel is-stat"></div>' +
+          '<div class="deck-sheet-skel is-stat"></div>';
+        document.getElementById('deckSheetAnalyze').innerHTML =
+          '<div class="deck-sheet-skel is-block" aria-hidden="true"></div>' +
+          '<div class="deck-sheet-skel is-line" aria-hidden="true"></div>' +
+          '<div class="deck-sheet-skel is-line is-short" aria-hidden="true"></div>';
+        document.getElementById('deckSheetCardCount').textContent = '';
+        document.getElementById('deckSheetCards').innerHTML =
+          '<div class="deck-sheet-skel is-card-row" aria-hidden="true"></div>' +
+          '<div class="deck-sheet-skel is-card-row" aria-hidden="true"></div>' +
+          '<div class="deck-sheet-skel is-card-row" aria-hidden="true"></div>';
+        var infoHost = document.getElementById('deckSheetCardInfo');
+        if (infoHost) infoHost.innerHTML = '';
+        var aiHost = document.getElementById('deckSheetMainAi');
+        if (aiHost) aiHost.innerHTML = '';
+        sheetState.mainTab = 'cards';
+        syncSheetMainTabsUi();
+        var checkHost = document.getElementById('deckSheetCheck');
+        if (checkHost) checkHost.hidden = true;
+        var secondary = document.getElementById('deckSheetSecondary');
+        var primary = document.getElementById('deckSheetPrimary');
+        var modeBtn = document.getElementById('deckSheetModeBtn');
+        if (secondary) secondary.innerHTML = '<i class="fas fa-pen" aria-hidden="true"></i><span>編輯牌組</span>';
+        if (primary) primary.innerHTML = '<span class="btn-start-main">使用此牌組</span>';
+        if (modeBtn) {
+          modeBtn.innerHTML = '<i class="fas fa-pen" aria-hidden="true"></i>';
+          modeBtn.setAttribute('aria-label', '切換編成');
+        }
+        syncSheetFavButton(raw);
+        syncSheetMoreMenu(raw);
+        syncSheetUnsavedUi();
+      }
+
+      function clearSheetHeavyRenderTimer() {
+        if (sheetState.heavyRenderTimer) {
+          clearTimeout(sheetState.heavyRenderTimer);
+          sheetState.heavyRenderTimer = null;
+        }
+      }
+
       function evaluateSheetLegality(cards) {
         if (!(window.WsDeckCreate && typeof window.WsDeckCreate.validateNeoStandard === 'function')) {
           return null;
@@ -8422,6 +8716,15 @@
         }
         var vm = toViewModel(raw);
         var isEdit = sheetState.mode === 'edit';
+        var wasSkeleton = sheetEl.classList.contains('is-skeleton');
+        sheetEl.classList.remove('is-skeleton');
+        if (wasSkeleton && !prefersReducedMotion()) {
+          sheetEl.classList.remove('is-content-in');
+          void sheetEl.offsetWidth;
+          sheetEl.classList.add('is-content-in');
+        } else {
+          sheetEl.classList.remove('is-content-in');
+        }
         sheetEl.classList.toggle('is-edit', isEdit);
         document.getElementById('deckSheetKicker').textContent = isEdit ? '編成牌組' : '檢視牌組';
         document.getElementById('deckSheetTitle').textContent = vm.title;
@@ -8529,7 +8832,11 @@
           showToast('請先選擇牌組');
           return;
         }
+        clearSheetHeavyRenderTimer();
+        clearSheetCoverHandoff();
         sheetState.open = true;
+        sheetState.openGen += 1;
+        var openGen = sheetState.openGen;
         sheetState.deckId = raw.id;
         sheetState.levelFilter = null;
         sheetState.cardFilter = null;
@@ -8542,27 +8849,60 @@
         persistCarouselPosition();
         sheetEl.hidden = false;
         sheetEl.setAttribute('aria-hidden', 'false');
-        requestAnimationFrame(function () {
-          sheetEl.classList.add('is-open');
-        });
         document.getElementById('stage').classList.add('is-sheet-open');
         if (sheetScrollEl) sheetScrollEl.scrollTop = 0;
-        if (mode === 'edit') {
+
+        var vm = toViewModel(raw);
+        var wantEdit = mode === 'edit';
+
+        if (wantEdit) {
           enterSheetEdit(raw);
         } else {
           sheetState.mode = 'view';
           sheetState.draftCards = null;
           sheetState.draftMeta = null;
-          renderDeckSheet();
+          /* 先骨架殼 + 封面延續，sheet 滑入後再重算分析／卡表 */
+          renderDeckSheetSkeleton(raw);
         }
-        enrichSheetCards(raw, function () {
-          if (sheetState.open && sheetState.deckId === raw.id) renderDeckSheet();
+
+        requestAnimationFrame(function () {
+          if (!sheetState.open || sheetState.openGen !== openGen) return;
+          /* 先量最終封面位置再滑入，避免 is-open 中途量到錯誤座標 */
+          playSheetCoverHandoff(vm.cover);
+          sheetEl.classList.add('is-open');
         });
+
+        if (wantEdit) {
+          enrichSheetCards(raw, function () {
+            if (sheetState.open && sheetState.openGen === openGen && sheetState.deckId === raw.id) {
+              renderDeckSheet();
+            }
+          });
+          return;
+        }
+
+        var delay = prefersReducedMotion() ? 0 : 360;
+        sheetState.heavyRenderTimer = setTimeout(function () {
+          sheetState.heavyRenderTimer = null;
+          if (!sheetState.open || sheetState.openGen !== openGen) return;
+          requestAnimationFrame(function () {
+            if (!sheetState.open || sheetState.openGen !== openGen) return;
+            renderDeckSheet();
+            enrichSheetCards(raw, function () {
+              if (sheetState.open && sheetState.openGen === openGen && sheetState.deckId === raw.id) {
+                renderDeckSheet();
+              }
+            });
+          });
+        }, delay);
       }
 
       function forceCloseDeckSheet() {
         if (!sheetState.open) return;
         sheetState.open = false;
+        sheetState.openGen += 1;
+        clearSheetHeavyRenderTimer();
+        clearSheetCoverHandoff();
         sheetState.draftCards = null;
         sheetState.draftMeta = null;
         sheetState.levelFilter = null;
@@ -8576,6 +8916,9 @@
         syncSheetUnsavedUi();
         sheetEl.classList.remove('is-open');
         sheetEl.classList.remove('is-pick-open');
+        sheetEl.classList.remove('is-skeleton');
+        sheetEl.classList.remove('is-content-in');
+        sheetEl.classList.remove('is-cover-handoff');
         sheetEl.setAttribute('aria-hidden', 'true');
         document.getElementById('stage').classList.remove('is-sheet-open');
         setTimeout(function () {
