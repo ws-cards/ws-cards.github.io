@@ -1788,13 +1788,25 @@
       height: 2.15rem;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.4rem;
-      place-items: unset;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .deck-sheet-back > i {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1em;
+      height: 1em;
+      line-height: 1;
     }
     .deck-sheet-back-label {
-      display: inline;
+      display: inline-block;
       font-size: 0.74rem;
       font-weight: 800;
+      line-height: 1;
     }
     .deck-sheet-heading { display: none; }
     .deck-sheet.is-edit .deck-sheet-heading { display: block; }
@@ -1809,6 +1821,11 @@
       display: none !important;
     }
     .deck-sheet.is-edit .deck-sheet-back-label { display: none; }
+    .deck-sheet.is-edit .deck-sheet-back {
+      width: 2.15rem;
+      min-width: 2.15rem;
+      padding: 0;
+    }
     .deck-sheet:not(.is-edit) .deck-sheet-mode-btn { display: none; }
     .deck-sheet-check {
       left: 0;
@@ -2595,11 +2612,12 @@
       color: #2a2150;
     }
     .deck-sheet-back-label {
-      display: inline;
+      display: inline-block;
       margin-left: 0.15rem;
       font-size: 0.78rem;
       font-weight: 800;
       letter-spacing: 0.04em;
+      line-height: 1;
     }
     .deck-sheet-action-btn {
       border: 0;
@@ -3470,11 +3488,13 @@
         grid-area: auto;
       }
       .deck-sheet-bar {
-        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        /* brand | back | heading(flex) | actions — 勿把 back 放進 1fr */
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
         grid-template-areas: none;
+        align-items: center;
       }
       .deck-sheet-bar-actions { grid-area: auto; }
-      .deck-sheet-back { grid-area: auto; }
+      .deck-sheet-back { grid-area: auto; justify-self: start; }
       .deck-sheet:not(.is-edit) .deck-sheet-mode-btn { display: grid; }
       .deck-sheet-main-tabs,
       .deck-sheet-section.is-card-info,
@@ -3556,11 +3576,19 @@
       .deck-sheet-back {
         width: auto;
         min-width: 2.15rem;
+        height: 2.15rem;
         padding: 0 0.85rem;
         border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        font-size: 0.88rem;
+        white-space: nowrap;
       }
       .deck-sheet-back-label {
-        display: inline;
+        display: inline-block;
+        line-height: 1;
       }
       .deck-sheet-action-btn .btn-text {
         display: inline;
@@ -3589,7 +3617,6 @@
       .deck-sheet:not(.is-edit) .deck-sheet-dock-detail {
         display: inline-flex !important;
       }
-      .deck-sheet-back,
       .deck-sheet-mode-btn,
       .deck-sheet-more-btn {
         width: 2.15rem;
