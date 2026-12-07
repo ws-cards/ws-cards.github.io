@@ -323,6 +323,77 @@
     .chip.is-active i,
     .chip.is-active .chev { opacity: 1; }
     .chip.is-desk-only { display: none; }
+    .btn-create-top {
+      display: none;
+      position: relative;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      height: 2.4rem;
+      padding: 0 1.05rem 0 0.7rem;
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      border-radius: 999px;
+      background: linear-gradient(105deg, #6f5bff 0%, #8a4dff 42%, #d24cff 100%);
+      color: #fff;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow:
+        0 8px 18px rgba(120, 70, 220, 0.32),
+        0 1px 0 rgba(255, 255, 255, 0.35) inset;
+      transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-create-top:hover {
+      filter: brightness(1.06);
+      box-shadow:
+        0 10px 22px rgba(120, 70, 220, 0.4),
+        0 1px 0 rgba(255, 255, 255, 0.4) inset;
+    }
+    .btn-create-top:active { transform: scale(0.97); }
+    .btn-create-top-icon {
+      width: 1.35rem;
+      height: 1.35rem;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28) inset;
+      font-size: 0.68rem;
+    }
+    .btn-create-top-sparks {
+      position: absolute;
+      top: -0.28rem;
+      right: 0.2rem;
+      width: 1.1rem;
+      height: 0.85rem;
+      pointer-events: none;
+    }
+    .btn-create-top-sparks::before,
+    .btn-create-top-sparks::after {
+      content: '';
+      position: absolute;
+      background: #ff6b8a;
+      clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    }
+    .btn-create-top-sparks::before {
+      width: 0.42rem;
+      height: 0.42rem;
+      top: 0;
+      right: 0.12rem;
+      background: #ff7a9a;
+    }
+    .btn-create-top-sparks::after {
+      width: 0.28rem;
+      height: 0.28rem;
+      top: 0.28rem;
+      right: 0.55rem;
+      background: #ff9a4a;
+      opacity: 0.9;
+    }
 
     /* —— Carousel —— */
     .carousel-wrap {
@@ -3329,12 +3400,13 @@
       .dot { width: 0.48rem; height: 0.48rem; }
       .dot.is-active { width: 1.25rem; }
 
+      .btn-create-top { display: inline-flex; }
       .info-panel {
         grid-template-columns:
           clamp(4.4rem, 7.2vh, 5.6rem)
           minmax(12rem, 1.35fr)
           minmax(10rem, 0.95fr)
-          minmax(9.5rem, 0.85fr);
+          minmax(15.5rem, 1.05fr);
         grid-template-rows: auto;
         gap: clamp(0.55rem, 1.4vh, 1.1rem) clamp(0.75rem, 1.6vw, 1.35rem);
         align-items: center;
@@ -3392,47 +3464,63 @@
       }
       .info-stats .stat-kicker::after { content: none; }
       .info-actions {
-        display: grid;
-        gap: clamp(0.35rem, 0.8vh, 0.55rem);
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+        gap: clamp(0.45rem, 0.9vw, 0.7rem);
+        min-width: 0;
       }
       .info-actions .btn-skew {
-        width: 100%;
-        min-height: clamp(2.55rem, 5.2vh, 3.35rem);
+        width: auto;
+        min-height: clamp(2.7rem, 5.4vh, 3.4rem);
         transform: none;
-        border-radius: 12px;
+        border-radius: 999px;
       }
       .info-actions .btn-skew > * { transform: none; }
       .info-actions .btn-skew:active { transform: scale(0.98); }
       .info-actions .btn-start {
+        flex: 1 1 auto;
         flex-direction: row;
-        justify-content: space-between;
-        padding: clamp(0.45rem, 1vh, 0.7rem) clamp(0.8rem, 1.2vw, 1.1rem);
-        gap: 0.5rem;
+        justify-content: flex-start;
+        align-items: center;
+        min-width: 9.5rem;
+        max-width: 13.5rem;
+        padding: clamp(0.4rem, 0.9vh, 0.55rem) clamp(0.85rem, 1.2vw, 1.15rem) clamp(0.4rem, 0.9vh, 0.55rem) clamp(0.55rem, 0.9vw, 0.75rem);
+        gap: 0.55rem;
+      }
+      .info-actions .btn-start-icon {
+        flex: 0 0 auto;
+        width: clamp(1.7rem, 3.2vh, 2.05rem);
+        height: clamp(1.7rem, 3.2vh, 2.05rem);
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.28);
+        color: #3a2200;
+        font-size: clamp(0.62rem, 1.1vh, 0.74rem);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset;
       }
       .info-actions .btn-start-main {
         flex-direction: column;
         align-items: flex-start;
-        gap: 0.1rem;
-        font-size: clamp(0.86rem, 1.6vh, 1rem);
+        gap: 0.08rem;
+        font-size: clamp(0.86rem, 1.55vh, 0.98rem);
       }
       .info-actions .btn-start-sub {
-        font-size: clamp(0.52rem, 0.95vh, 0.62rem);
+        font-size: clamp(0.5rem, 0.9vh, 0.6rem);
         letter-spacing: 0.14em;
       }
-      .info-actions .btn-create {
-        min-height: clamp(2.1rem, 4.2vh, 2.55rem);
-        font-size: clamp(0.76rem, 1.35vh, 0.88rem);
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(232, 224, 255, 0.88) 100%);
-        color: #3a2f72;
-        border: 1px solid rgba(255, 255, 255, 0.55);
-        box-shadow: 0 6px 14px rgba(40, 30, 90, 0.12);
-      }
       .info-actions .btn-edit {
-        min-height: clamp(2.1rem, 4.2vh, 2.55rem);
-        font-size: clamp(0.76rem, 1.35vh, 0.88rem);
-        background: rgba(255, 255, 255, 0.12);
-        border: 1px solid rgba(255, 255, 255, 0.16);
+        flex: 0 0 auto;
+        min-width: 7.4rem;
+        min-height: clamp(2.55rem, 5vh, 3.15rem);
+        padding-inline: 1rem;
+        font-size: clamp(0.78rem, 1.35vh, 0.9rem);
+        background: rgba(40, 36, 58, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.14);
         box-shadow: none;
+        color: #fff;
       }
       .info-more { display: none; }
 
@@ -3966,13 +4054,14 @@
       .info-panel {
         grid-template-columns:
           clamp(4.2rem, 6.8vh, 5rem)
-          minmax(0, 1.2fr)
-          minmax(0, 1fr)
-          minmax(9rem, 0.8fr);
+          minmax(0, 1.15fr)
+          minmax(0, 0.95fr)
+          minmax(13.5rem, 1fr);
         gap: clamp(0.5rem, 1.2vh, 0.85rem);
       }
       .search { width: min(13rem, 22vw); }
       .page-title { font-size: clamp(1.15rem, 2.2vh, 1.35rem); }
+      .btn-create-top { font-size: 0.76rem; padding-inline: 0.72rem 0.85rem; }
     }
 
     /* 矮視窗：壓 info-panel，把高度讓給輪播 */
@@ -4521,12 +4610,17 @@
               <span class="chip-label-short">最愛</span>
               <span class="chip-label-full">我的最愛</span>
             </button>
-            <button type="button" class="chip" data-sort="newest" aria-pressed="false" id="sortChip">
-              <i class="fas fa-sort" aria-hidden="true"></i>
-              <span class="chip-label-short">更新</span>
-              <span class="chip-label-full">最近更新</span>
-            </button>
           </div>
+          <button type="button" class="btn-create-top" id="createBtnDesk" aria-label="新建牌組">
+            <span class="btn-create-top-icon" aria-hidden="true"><i class="fas fa-plus"></i></span>
+            <span>新建牌組</span>
+            <span class="btn-create-top-sparks" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="chip chip-sort" data-sort="newest" aria-pressed="false" id="sortChip">
+            <i class="fas fa-sort" aria-hidden="true"></i>
+            <span class="chip-label-short">更新</span>
+            <span class="chip-label-full">最近更新</span>
+          </button>
         </section>
       </header>
 
@@ -4596,15 +4690,11 @@
         </div>
         <div class="info-actions">
           <button type="button" class="btn-skew btn-start" id="startBtnDesk">
+            <span class="btn-start-icon" aria-hidden="true"><i class="fas fa-play"></i></span>
             <span class="btn-start-main">
               <span>檢視牌組</span>
               <span class="btn-start-sub">VIEW DECK</span>
             </span>
-            <span class="arrows" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="btn-skew btn-create" id="createBtnDesk">
-            <i class="fas fa-plus" aria-hidden="true"></i>
-            <span>新建牌組</span>
           </button>
           <button type="button" class="btn-skew btn-edit" id="editBtnDesk">
             <i class="fas fa-pen" aria-hidden="true"></i>
