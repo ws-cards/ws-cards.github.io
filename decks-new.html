@@ -5063,7 +5063,7 @@
   </div>
 
   <script src="assets/js/ws-collection-store.js"></script>
-  <script src="assets/js/ws-decklog.js"></script>
+  <script src="assets/js/ws-decklog.js?v=20261214a"></script>
   <script src="assets/js/ws-deck-create.js"></script>
   <script src="assets/js/ws-deck-image-export.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -9255,6 +9255,27 @@
         });
       }
 
+      function aggregateDecklogQtyRows(cards) {
+        var map = {};
+        (Array.isArray(cards) ? cards : []).forEach(function (c) {
+          if (!c) return;
+          var key = normalizeText(c.cardNo || c.cardNumber).replace(/\\/g, '/');
+          if (!key) return;
+          if (!map[key]) {
+            map[key] = {
+              cardNumber: key,
+              cardName: normalizeText(c.name || c.cardName) || '',
+              qty: 0
+            };
+          }
+          map[key].qty += Math.max(1, parseInt(c.qty, 10) || 1);
+          if (!map[key].cardName && (c.name || c.cardName)) {
+            map[key].cardName = normalizeText(c.name || c.cardName);
+          }
+        });
+        return Object.keys(map).map(function (k) { return map[k]; });
+      }
+
       function importDecklogInPage() {
         if (!(window.WsDecklog && typeof window.WsDecklog.fetchDecklogByCode === 'function')) {
           showToast('DeckLog 模組未載入');
@@ -9268,27 +9289,54 @@
           return;
         }
         showToast('匯入 DeckLog 中…');
-        window.WsDecklog.fetchDecklogByCode(code).then(function (payload) {
+        if (typeof window.WsDecklog.warmupProxy === 'function') {
+          window.WsDecklog.warmupProxy();
+        }
+        // Skip blocking enrich so the deck opens as soon as DeckLog responds.
+        window.WsDecklog.fetchDecklogByCode(code, { enrich: false }).then(function (payload) {
           var now = Date.now();
-          var cards = (payload && payload.cards || []).map(function (c) {
-            return {
-              cardNumber: c.cardNo || c.cardNumber,
-              cardName: c.name || c.cardName || '',
-              qty: c.qty || 1
-            };
-          }).filter(function (c) { return c.cardNumber; });
+          var rawCards = (payload && payload.cards) || [];
+          var cards = aggregateDecklogQtyRows(rawCards);
+          if (!cards.length) throw new Error('匯出為 0 張。');
+          var resolvedCode = (payload && payload.code) || code;
           var deck = {
             id: 'decklog-' + now.toString(36),
-            name: 'DeckLog ' + ((payload && payload.code) || code),
+            name: 'DeckLog ' + resolvedCode,
             tags: [],
             cards: cards,
             deckDescription: '',
-            decklogCode: (payload && payload.code) || code,
+            decklogCode: resolvedCode,
             createdAt: now,
             updatedAt: now,
             source: 'decklog'
           };
-          return persistNewDeck(deck);
+          return persistNewDeck(deck).then(function (saved) {
+            if (window.WsDecklog && typeof window.WsDecklog.enrichCards === 'function') {
+              window.WsDecklog.enrichCards(rawCards).then(function (enriched) {
+                var metaRows = aggregateDecklogQtyRows(enriched);
+                var byNo = {};
+                metaRows.forEach(function (row) { byNo[row.cardNumber] = row; });
+                var merged = (saved.cards || []).map(function (row) {
+                  var meta = byNo[row.cardNumber];
+                  if (!meta) return row;
+                  return {
+                    cardNumber: row.cardNumber,
+                    qty: row.qty,
+                    cardName: meta.cardName || row.cardName || ''
+                  };
+                });
+                var next = Object.assign({}, saved, { cards: merged });
+                persistNewDeck(next).then(function () {
+                  renderAll();
+                }).catch(function (err) {
+                  console.warn('DeckLog enrich save skipped', err);
+                });
+              }).catch(function (err) {
+                console.warn('DeckLog enrich skipped', err);
+              });
+            }
+            return saved;
+          });
         }).then(function (saved) {
           showToast('已匯入 ' + ((saved.cards || []).length) + ' 種卡');
           openDeckSheet('view', saved.id);
