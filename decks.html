@@ -8344,7 +8344,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="assets/js/firebase-config.js"></script>
   <script src="assets/js/ws-firebase.js"></script>
-  <script src="assets/js/ws-decklog.js?v=20261106m"></script>
+  <script src="assets/js/ws-decklog.js?v=20261214a"></script>
   <script src="assets/js/ws-deck-create.js?v=20261113a"></script>
   <script src="assets/js/ws-trigger-map.js?v=20261027c"></script>
   <!-- html2canvas 延遲載入：僅輸出牌組圖時才拉，避免首屏佔用 JS heap -->
@@ -15551,7 +15551,7 @@
       if (decklogHintEl) {
         decklogHintEl.innerHTML = isDiff
           ? '輸入要比對的 DeckLog 代碼（需先登入）。只用於與<strong>目前編輯中的牌組</strong>比較，不會立刻覆蓋；確認後可選擇套用或建立新牌組。'
-          : '輸入 DeckLog 代碼（需先登入）。會先查雲端快取，沒有才向 DeckLog 查詢並寫入 Firestore。同一代碼不可重複匯入。匯入後是<strong>本站個人副本</strong>，編輯／缺卡只寫在你的牌組，<strong>不會同步回 DeckLog</strong>。';
+          : '輸入 DeckLog 代碼（需先登入）。會先查雲端快取，沒有才向 DeckLog 查詢；卡名補齊與快取寫入在背景完成。同一代碼不可重複匯入。匯入後是<strong>本站個人副本</strong>，編輯／缺卡只寫在你的牌組，<strong>不會同步回 DeckLog</strong>。';
       }
       if (decklogNameInput) {
         var nameLabel = decklogNameInput.closest('label');
@@ -15563,6 +15563,12 @@
       setDecklogDiffTab(isDiff ? decklogDiffTab : 'decklog');
     }
 
+    function warmupDecklogProxy() {
+      if (window.WsDecklog && typeof window.WsDecklog.warmupProxy === 'function') {
+        window.WsDecklog.warmupProxy();
+      }
+    }
+
     function openDecklogModal(purpose) {
       var nextPurpose = purpose === 'diff' ? 'diff' : 'create';
       if (nextPurpose !== 'diff' &&
@@ -15572,6 +15578,8 @@
       }
       decklogImportPurpose = nextPurpose;
       decklogDiffTab = 'decklog';
+      // Wake Cloud Run while the user types the code / finishes auth.
+      warmupDecklogProxy();
       requireDeckAuth()
         .then(function () {
           if (decklogCodeInput) decklogCodeInput.value = '';
@@ -16595,7 +16603,128 @@
       });
     }
 
-    function resolveDecklogCards(code) {
+    function mergeDecklogCardMeta(existingCards, enrichedCards) {
+      var byNo = {};
+      (enrichedCards || []).forEach(function (c) {
+        if (!c || !c.cardNumber) return;
+        byNo[c.cardNumber] = c;
+      });
+      return normalizeDeckCards(existingCards || []).map(function (row) {
+        var meta = byNo[row.cardNumber];
+        if (!meta) return row;
+        var next = {
+          cardNumber: row.cardNumber,
+          qty: row.qty,
+          shortQty: row.shortQty || 0
+        };
+        var name = normalizeText(meta.cardName) || normalizeText(row.cardName);
+        if (name) next.cardName = name;
+        var level = parseCardLevel(meta.level != null ? meta.level : row.level);
+        if (level != null) next.level = level;
+        return next;
+      });
+    }
+
+    function decklogMetaFingerprint(cards) {
+      return normalizeDeckCards(cards || []).map(function (c) {
+        return c.cardNumber + ':' + (normalizeText(c.cardName) || '') + ':' +
+          (c.level != null ? String(c.level) : '');
+      }).join('|');
+    }
+
+    function applyEnrichedDecklogMeta(code, enrichedCards) {
+      var normalizedCode = normalizeText(code);
+      if (!normalizedCode || !enrichedCards || !enrichedCards.length) return;
+      var touched = false;
+      allDecks.forEach(function (deck, idx) {
+        if (!deck || normalizeText(deck.decklogCode) !== normalizedCode) return;
+        if (deck.decklogDetached) return;
+        var merged = mergeDecklogCardMeta(deck.cards, enrichedCards);
+        if (decklogMetaFingerprint(merged) === decklogMetaFingerprint(deck.cards)) return;
+        var next = serializeDeck(Object.assign({}, deck, {
+          cards: merged,
+          // Keep stamp: enriching names/levels is not a user edit.
+          updatedAt: deck.updatedAt
+        }));
+        allDecks[idx] = next;
+        touched = true;
+        if (deckDraft && normalizeText(deckDraft.id) === normalizeText(next.id)) {
+          deckDraft = cloneDeckDraft(next);
+        }
+        if (fb && typeof fb.saveUserDeck === 'function') {
+          fb.saveUserDeck(next).catch(function (err) {
+            console.warn('DeckLog enrich save skipped', err);
+          });
+        }
+      });
+      if (touched) {
+        writeDecks(allDecks);
+        try { renderDeckList(); } catch (e) { /* ignore */ }
+        try {
+          if (deckDraft && deckEditorMode) renderDeckEditor();
+        } catch (e2) { /* ignore */ }
+      }
+    }
+
+    function enrichAndCacheDecklog(code, rawExpandedCards, basicCards) {
+      var resolvedCode = normalizeText(code);
+      if (!resolvedCode) return;
+      var fallbackCards = normalizeDeckCards(basicCards || aggregateDecklogCards(rawExpandedCards));
+      function persistCache(cards) {
+        if (!(fb && typeof fb.saveDecklogData === 'function')) return Promise.resolve(false);
+        return fb.saveDecklogData(resolvedCode, cards).catch(function (err) {
+          console.warn('DeckLog cache save skipped', err);
+          return false;
+        });
+      }
+      if (!(window.WsDecklog && typeof window.WsDecklog.enrichCards === 'function')) {
+        persistCache(fallbackCards);
+        return;
+      }
+      window.WsDecklog.enrichCards(rawExpandedCards || [])
+        .then(function (enriched) {
+          var cards = aggregateDecklogCards(enriched);
+          if (!cards.length) cards = fallbackCards;
+          applyEnrichedDecklogMeta(resolvedCode, cards);
+          return persistCache(cards);
+        })
+        .catch(function (err) {
+          console.warn('DeckLog enrich skipped', err);
+          persistCache(fallbackCards);
+        });
+    }
+
+    function fetchDecklogCardsFast(code) {
+      return window.WsDecklog.fetchDecklogByCode(code, { enrich: false }).then(function (result) {
+        var rawCards = (result && result.cards) || [];
+        var cards = aggregateDecklogCards(rawCards);
+        if (!cards.length) throw new Error('匯出為 0 張。');
+        var resolvedCode = normalizeText(result && result.code) || code;
+        // Cache write + name/level enrich run after the UI already has a deck.
+        enrichAndCacheDecklog(resolvedCode, rawCards, cards);
+        return {
+          code: resolvedCode,
+          cards: cards,
+          fromCache: false
+        };
+      });
+    }
+
+    function resolveDecklogCards(code, opts) {
+      opts = opts || {};
+      var preloaded = opts.cached;
+      if (preloaded && preloaded.cards && preloaded.cards.length) {
+        setDecklogStatus('已從雲端快取載入編成');
+        return Promise.resolve({
+          code: preloaded.decklogCode || code,
+          cards: preloaded.cards,
+          fromCache: true
+        });
+      }
+      if (opts.skipCache) {
+        setDecklogStatus('正在向 DeckLog 查詢…');
+        return fetchDecklogCardsFast(code);
+      }
       setDecklogStatus('正在檢查雲端快取…');
       return fb.getDecklogData(code).then(function (cached) {
         if (cached && cached.cards && cached.cards.length) {
@@ -16606,19 +16735,8 @@
             fromCache: true
           };
         }
-        setDecklogStatus('快取沒有資料，正在向 DeckLog 查詢…');
-        return window.WsDecklog.fetchDecklogByCode(code).then(function (result) {
-          var cards = aggregateDecklogCards(result && result.cards);
-          if (!cards.length) throw new Error('匯出為 0 張。');
-          var resolvedCode = normalizeText(result && result.code) || code;
-          return fb.saveDecklogData(resolvedCode, cards).then(function () {
-            return {
-              code: resolvedCode,
-              cards: cards,
-              fromCache: false
-            };
-          });
-        });
+        setDecklogStatus('正在向 DeckLog 查詢…');
+        return fetchDecklogCardsFast(code);
       });
     }
 
@@ -16670,6 +16788,7 @@
         decklogConfirmBtn.disabled = true;
         decklogConfirmBtn.setAttribute('aria-busy', 'true');
       }
+      warmupDecklogProxy();
       requireDeckAuth()
         .then(function () {
           if (purpose === 'diff') {
@@ -16682,8 +16801,14 @@
               enterDeckDiffCompare(payload);
             });
           }
-          setDecklogStatus('正在檢查是否已匯入…');
-          return fb.findUserDeckByDecklogCode(code).then(function (existing) {
+          setDecklogStatus('正在載入編成…');
+          // Duplicate check + shared cache in parallel (was sequential before).
+          return Promise.all([
+            fb.findUserDeckByDecklogCode(code),
+            fb.getDecklogData(code)
+          ]).then(function (pair) {
+            var existing = pair[0];
+            var cached = pair[1];
             if (existing) {
               // 先關匯入窗並清掉「檢查中」，避免確認框被擋在下層造成誤會
               setDecklogStatus('');
@@ -16703,7 +16828,7 @@
                 return null;
               });
             }
-            return resolveDecklogCards(code).then(function (payload) {
+            return resolveDecklogCards(code, { cached: cached }).then(function (payload) {
               setDecklogStatus('正在儲存到個人牌組…');
               return createDeckFromDecklogPayload(payload, preferredName);
             }).then(function (deck) {

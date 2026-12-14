@@ -319,29 +319,81 @@
     return Array.from(map.values());
   }
 
-  function fetchDecklogByCode(code) {
+  var lastProxyWarmupAt = 0;
+  var PROXY_WARMUP_COOLDOWN_MS = 60000;
+
+  /**
+   * Ping the DeckLog proxy so Cloud Run is less likely to cold-start on the
+   * user's real import. Failures are ignored; callers should not await this
+   * for correctness.
+   */
+  function warmupProxy() {
+    var now = Date.now();
+    if (now - lastProxyWarmupAt < PROXY_WARMUP_COOLDOWN_MS) {
+      return Promise.resolve(false);
+    }
+    lastProxyWarmupAt = now;
+    return fetch(DECKLOG_PROXY + encodeURIComponent("__warmup__"), {
+      method: "GET",
+      mode: "cors",
+      cache: "no-store",
+      credentials: "omit"
+    }).then(function () {
+      return true;
+    }).catch(function () {
+      return false;
+    });
+  }
+
+  function parseDecklogFetchPayload(text, trimmed) {
+    var json = null;
+    try { json = JSON.parse(text); } catch (e) { /* plain */ }
+    var cards;
+    if (json) {
+      if (json.cardList && typeof json.cardList === "object") {
+        cards = cardsFromSimpleDecklogPayload(json);
+      } else {
+        cards = cardsFromDecklogPayload(json);
+      }
+    } else {
+      cards = resolveDeckCardsFromUserInput(text);
+    }
+    return {
+      code: (json && (json.deckCode || json.deck_id)) || trimmed,
+      cards: cards
+    };
+  }
+
+  /**
+   * @param {string} code
+   * @param {{ enrich?: boolean }} [options] enrich defaults to true for
+   *   callers that need names/levels immediately. Pass { enrich: false } to
+   *   return proxy cards as soon as the DeckLog response arrives (faster import UX).
+   */
+  function fetchDecklogByCode(code, options) {
     var trimmed = String(code || "").trim();
     if (!trimmed) return Promise.reject(new Error("請輸入 DeckLog 代碼。"));
+    var doEnrich = !(options && options.enrich === false);
+    lastProxyWarmupAt = Date.now();
     return fetch(DECKLOG_PROXY + encodeURIComponent(trimmed)).then(function (resp) {
       return resp.text().then(function (text) {
         if (!resp.ok) throw new Error("DeckLog 查詢失敗（HTTP " + resp.status + "）");
-        var json = null;
-        try { json = JSON.parse(text); } catch (e) { /* plain */ }
-        var cards;
-        if (json) {
-          if (json.cardList && typeof json.cardList === "object") {
-            cards = cardsFromSimpleDecklogPayload(json);
-          } else {
-            cards = cardsFromDecklogPayload(json);
-          }
-        } else {
-          cards = resolveDeckCardsFromUserInput(text);
+        var parsed = parseDecklogFetchPayload(text, trimmed);
+        var cards = parsed.cards;
+        if (!doEnrich) {
+          return {
+            code: parsed.code,
+            cards: cards,
+            characters: aggregateUniqueCharacters(cards),
+            enriched: false
+          };
         }
         return enrichCards(cards).then(function (enriched) {
           return {
-            code: (json && (json.deckCode || json.deck_id)) || trimmed,
+            code: parsed.code,
             cards: enriched,
-            characters: aggregateUniqueCharacters(enriched)
+            characters: aggregateUniqueCharacters(enriched),
+            enriched: true
           };
         });
       });
@@ -376,6 +428,7 @@
 
   global.WsDecklog = {
     fetchDecklogByCode: fetchDecklogByCode,
+    warmupProxy: warmupProxy,
     loadSampleBandDeck: loadSampleBandDeck,
     enrichCards: enrichCards,
     resolveDeckCardsFromUserInput: resolveDeckCardsFromUserInput,
