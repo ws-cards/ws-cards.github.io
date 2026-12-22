@@ -274,6 +274,171 @@ function parseLabelToDate(label) {
     return null;
 }
 
+// 一天兩次更新從這天開始：第一筆 10:00、第二筆 17:00。
+// 之前的點仍一天一筆，提示只顯示日期。
+var TWICE_DAILY_START_KEY = '20261222';
+var TWICE_DAILY_TIMES = ['10:00', '17:00'];
+
+/**
+ * 把日期標籤收成 YYYYMMDD，方便比對同一天的多筆資料
+ * @param {string} label
+ * @returns {string}
+ */
+function chartDateKey(label) {
+    var d = parseLabelToDate(label);
+    if (!d || isNaN(d.getTime())) return typeof label === 'string' ? label : '';
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return String(d.getFullYear()) + (m < 10 ? '0' : '') + m + (day < 10 ? '0' : '') + day;
+}
+
+/**
+ * 提示用完整日期：2026年12月22日
+ * @param {string} label
+ * @returns {string}
+ */
+function formatChartFullDate(label) {
+    if (typeof label !== 'string') return label || '';
+    if (label.length === 8 && label.indexOf('-') < 0 && label.indexOf('/') < 0) {
+        return label.substring(0, 4) + '年' + parseInt(label.substring(4, 6), 10) + '月' + parseInt(label.substring(6, 8), 10) + '日';
+    }
+    if (label.indexOf('-') >= 0) {
+        var dashParts = label.split('-');
+        if (dashParts.length === 3) {
+            return dashParts[0] + '年' + parseInt(dashParts[1], 10) + '月' + parseInt(dashParts[2], 10) + '日';
+        }
+    }
+    if (label.indexOf('/') >= 0) {
+        var slashParts = label.split('/');
+        if (slashParts.length === 3) {
+            return slashParts[0] + '年' + parseInt(slashParts[1], 10) + '月' + parseInt(slashParts[2], 10) + '日';
+        }
+    }
+    return label;
+}
+
+/**
+ * X 軸用短日期：12/22
+ * @param {string} label
+ * @returns {string}
+ */
+function formatChartAxisDate(label) {
+    if (typeof label !== 'string') return label;
+    if (label.length === 8 && label.indexOf('-') < 0 && label.indexOf('/') < 0) {
+        return label.substring(4, 6) + '/' + label.substring(6, 8);
+    }
+    if (label.indexOf('-') >= 0) {
+        var dashParts = label.split('-');
+        if (dashParts.length === 3) return dashParts[1] + '/' + dashParts[2];
+    }
+    if (label.indexOf('/') >= 0) {
+        var slashParts = label.split('/');
+        if (slashParts.length === 3) return slashParts[1] + '/' + slashParts[2];
+    }
+    return label;
+}
+
+/**
+ * 12/22 起，同一天第 1 筆對 10:00、第 2 筆對 17:00。
+ * 更早的日期回傳空字串，提示維持只顯示日期。
+ * @param {Array} labels
+ * @param {number} index
+ * @returns {string}
+ */
+function getTwiceDailyTime(labels, index) {
+    if (!labels || index < 0 || index >= labels.length) return '';
+    var key = chartDateKey(labels[index]);
+    if (!key || key < TWICE_DAILY_START_KEY) return '';
+    var occurrence = 0;
+    for (var i = 0; i <= index; i++) {
+        if (chartDateKey(labels[i]) === key) occurrence++;
+    }
+    return TWICE_DAILY_TIMES[occurrence - 1] || '';
+}
+
+/**
+ * 折線圖提示標題。12/22 起加上 10:00 / 17:00。
+ * @param {Array} labels
+ * @param {number} index
+ * @returns {string}
+ */
+function formatChartTooltipTitle(labels, index) {
+    var label = labels && labels[index];
+    var dateText = formatChartFullDate(label);
+    var timeText = getTwiceDailyTime(labels, index);
+    return timeText ? (dateText + ' ' + timeText) : dateText;
+}
+
+/**
+ * X 軸刻度：同一天只在最後一筆標日期，避免 12/22 連寫兩次。
+ * Chart.js 2 的 category tick index 可能是資料索引或已顯示刻度索引，
+ * 所以用 labels 對回真正位置。
+ * @param {string} value
+ * @param {number} index
+ * @param {Array} values
+ * @param {object} scale
+ * @returns {string}
+ */
+function formatChartAxisTick(value, index, values, scale) {
+    var labels = (scale && scale.chart && scale.chart.data && scale.chart.data.labels) || null;
+    var dataIndex = -1;
+    if (labels && labels.length) {
+        // Chart.js 2 category 軸的 index 通常就是資料索引
+        if (labels[index] === value || chartDateKey(labels[index]) === chartDateKey(value)) {
+            dataIndex = index;
+        } else if (values && values.length && values.length !== labels.length) {
+            // autoSkip 之後，values 可能只剩畫出來的刻度；用出現次序對回資料索引
+            var seen = 0;
+            for (var i = 0; i < labels.length; i++) {
+                if (labels[i] !== value && chartDateKey(labels[i]) !== chartDateKey(value)) continue;
+                if (seen === index) {
+                    dataIndex = i;
+                    break;
+                }
+                seen++;
+            }
+        }
+    }
+    if (dataIndex < 0) dataIndex = index;
+    var key = chartDateKey(value);
+    var nextLabel = labels ? labels[dataIndex + 1] : (values ? values[index + 1] : null);
+    if (nextLabel != null && chartDateKey(nextLabel) === key) return '';
+    return formatChartAxisDate(value);
+}
+
+/**
+ * 取目前值，以及前一個不同日期的最後一筆有效值。
+ * 同日兩更時，「較昨日」才不會比到今天 10:00。
+ * @param {Array} labels
+ * @param {Array} values
+ * @param {function} acceptValue
+ * @returns {{current: number, previous: number}|null}
+ */
+function previousDateComparison(labels, values, acceptValue) {
+    if (!labels || !values || labels.length !== values.length || typeof acceptValue !== 'function') {
+        return null;
+    }
+    var lastIndex = -1;
+    for (var i = values.length - 1; i >= 0; i--) {
+        if (acceptValue(values[i])) {
+            lastIndex = i;
+            break;
+        }
+    }
+    if (lastIndex < 0) return null;
+    var lastKey = chartDateKey(labels[lastIndex]);
+    for (var j = lastIndex - 1; j >= 0; j--) {
+        if (!acceptValue(values[j])) continue;
+        if (chartDateKey(labels[j]) !== lastKey) {
+            return {
+                current: Number(values[lastIndex]),
+                previous: Number(values[j])
+            };
+        }
+    }
+    return null;
+}
+
 /**
  * 依月數過濾 labels / data，回傳近 N 個月的資料
  * @param {Array} labels
@@ -2385,19 +2550,7 @@ console.log("進入繪圖區:"+cardNum);
                     borderWidth: 1,
                     callbacks: {
                         title: function(tooltipItem, data) {
-                            var title = data.labels[tooltipItem[0].index] || '';
-                            if (typeof title === 'string') {
-                                if (title.length === 8 && !title.includes('-') && !title.includes('/')) {
-                                    return title.substring(0, 4) + '年' + parseInt(title.substring(4, 6), 10) + '月' + parseInt(title.substring(6, 8), 10) + '日';
-                                } else if (title.includes('-')) {
-                                    var parts = title.split('-');
-                                    if (parts.length === 3) return parts[0] + '年' + parseInt(parts[1], 10) + '月' + parseInt(parts[2], 10) + '日';
-                                } else if (title.includes('/')) {
-                                    var parts = title.split('/');
-                                    if (parts.length === 3) return parts[0] + '年' + parseInt(parts[1], 10) + '月' + parseInt(parts[2], 10) + '日';
-                                }
-                            }
-                            return title;
+                            return formatChartTooltipTitle(data.labels, tooltipItem[0].index);
                         },
                         label: function(tooltipItem, data) {
                             var value = Number(tooltipItem.yLabel);
@@ -2425,18 +2578,7 @@ console.log("進入繪圖區:"+cardNum);
                                 autoSkip: true,
                                 maxTicksLimit: 7,
                                 callback: function(value, index, values) {
-                                    if (typeof value === 'string') {
-                                        if (value.length === 8 && !value.includes('-') && !value.includes('/')) {
-                                            return value.substring(4, 6) + '/' + value.substring(6, 8);
-                                        } else if (value.includes('-')) {
-                                            var parts = value.split('-');
-                                            if (parts.length === 3) return parts[1] + '/' + parts[2];
-                                        } else if (value.includes('/')) {
-                                            var parts = value.split('/');
-                                            if (parts.length === 3) return parts[1] + '/' + parts[2];
-                                        }
-                                    }
-                                    return value;
+                                    return formatChartAxisTick(value, index, values, this);
                                 }
                             }
                         }],
@@ -2879,19 +3021,7 @@ function getCardStockData(jsonObj,internalCardNumber,cardNum) {
                     borderWidth: 1,
                     callbacks: {
                         title: function(tooltipItem, data) {
-                            var title = data.labels[tooltipItem[0].index] || '';
-                            if (typeof title === 'string') {
-                                if (title.length === 8 && !title.includes('-') && !title.includes('/')) {
-                                    return title.substring(0, 4) + '年' + parseInt(title.substring(4, 6), 10) + '月' + parseInt(title.substring(6, 8), 10) + '日';
-                                } else if (title.includes('-')) {
-                                    var parts = title.split('-');
-                                    if (parts.length === 3) return parts[0] + '年' + parseInt(parts[1], 10) + '月' + parseInt(parts[2], 10) + '日';
-                                } else if (title.includes('/')) {
-                                    var parts = title.split('/');
-                                    if (parts.length === 3) return parts[0] + '年' + parseInt(parts[1], 10) + '月' + parseInt(parts[2], 10) + '日';
-                                }
-                            }
-                            return title;
+                            return formatChartTooltipTitle(data.labels, tooltipItem[0].index);
                         },
                         label: function(tooltipItem, data) {
                             var datasetLabel = data.datasets[tooltipItem.datasetIndex].label || '';
@@ -2921,18 +3051,7 @@ function getCardStockData(jsonObj,internalCardNumber,cardNum) {
                                 autoSkip: true,
                                 maxTicksLimit: 7,
                                 callback: function(value, index, values) {
-                                    if (typeof value === 'string') {
-                                        if (value.length === 8 && !value.includes('-') && !value.includes('/')) {
-                                            return value.substring(4, 6) + '/' + value.substring(6, 8);
-                                        } else if (value.includes('-')) {
-                                            var parts = value.split('-');
-                                            if (parts.length === 3) return parts[1] + '/' + parts[2];
-                                        } else if (value.includes('/')) {
-                                            var parts = value.split('/');
-                                            if (parts.length === 3) return parts[1] + '/' + parts[2];
-                                        }
-                                    }
-                                    return value;
+                                    return formatChartAxisTick(value, index, values, this);
                                 }
                             }
                         }],
@@ -5054,12 +5173,21 @@ function _aggregateWeeklyForStatsExport(labels, priceData, stockData, threshold)
 */
 function _alignStockToLabels(labels) {
     if (!labels || labels.length === 0) return [];
-    var stockIndexMap = {};
+    // 同一天可能有 10:00 / 17:00 兩筆，不能再用日期當唯一鍵，否則後一筆會蓋掉前一筆。
+    var buckets = {};
     for (var i = 0; i < _rawStockLabels.length; i++) {
-        stockIndexMap[_rawStockLabels[i]] = _rawStockData[i];
+        var stockKey = chartDateKey(_rawStockLabels[i]) || String(_rawStockLabels[i]);
+        if (!buckets[stockKey]) buckets[stockKey] = [];
+        buckets[stockKey].push(_rawStockData[i]);
     }
+    var used = {};
     return labels.map(function(label) {
-        return Object.prototype.hasOwnProperty.call(stockIndexMap, label) ? stockIndexMap[label] : null;
+        var key = chartDateKey(label) || String(label);
+        var occurrence = used[key] || 0;
+        used[key] = occurrence + 1;
+        var list = buckets[key];
+        if (!list || occurrence >= list.length) return null;
+        return list[occurrence];
     });
 }
 
@@ -5533,24 +5661,33 @@ function generateStatsImage() {
                     marketChangePercent = (difference > 0 ? '+' : '') + ((difference / first30) * 100).toFixed(1) + '%';
                 }
             }
-            // 與昨日相比（price）
-            var validAllPrice = _rawPriceData.map(function(v) { return parseFloat(v) || 0; }).filter(function(v) { return v > 0; });
-            if (validAllPrice.length >= 2) {
-                var todayP = validAllPrice[validAllPrice.length - 1];
-                var yestP  = validAllPrice[validAllPrice.length - 2];
-                var pct = ((todayP - yestP) / yestP * 100).toFixed(1);
+            // 與昨日相比（price）：比前一個日期的最後一筆，避免同日兩更時比到今天 10:00
+            var priceCmp = previousDateComparison(_rawPriceLabels, _rawPriceData, function(v) {
+                var n = parseFloat(v);
+                return !isNaN(n) && n > 0;
+            });
+            if (priceCmp && priceCmp.previous !== 0) {
+                var pct = ((priceCmp.current - priceCmp.previous) / priceCmp.previous * 100).toFixed(1);
                 dayChangePrice = (parseFloat(pct) > 0 ? '+' : '') + pct + '%';
             }
         }
         // 庫存數量 & 與昨日相比（stock）
         if (_rawStockData.length > 0) {
-            var validStock = _rawStockData.map(function(v) { return parseFloat(v); }).filter(function(v) { return !isNaN(v); });
-            if (validStock.length > 0) {
-                currentStock = String(Math.round(validStock[validStock.length - 1]));
-                if (validStock.length >= 2) {
-                    var diff = Math.round(validStock[validStock.length - 1] - validStock[validStock.length - 2]);
-                    dayChangeStock = (diff > 0 ? '+' : '') + String(diff);
+            var lastStock = null;
+            for (var stockIndex = _rawStockData.length - 1; stockIndex >= 0; stockIndex--) {
+                var stockNow = parseFloat(_rawStockData[stockIndex]);
+                if (!isNaN(stockNow)) {
+                    lastStock = stockNow;
+                    break;
                 }
+            }
+            if (lastStock !== null) currentStock = String(Math.round(lastStock));
+            var stockCmp = previousDateComparison(_rawStockLabels, _rawStockData, function(v) {
+                return !isNaN(parseFloat(v));
+            });
+            if (stockCmp) {
+                var diff = Math.round(stockCmp.current - stockCmp.previous);
+                dayChangeStock = (diff > 0 ? '+' : '') + String(diff);
             }
         }
     })();
