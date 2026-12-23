@@ -1,14 +1,14 @@
 /**
  * line_test_v102 初次使用教學
- * 第一次進入時依序說明：範例卡、快速搜尋、今日售價、價格走勢時間範圍。
+ * 第一次進入時依序說明：範例卡片、快速搜尋、今日售價、價格走勢時間範圍、下載價格統計圖。
  */
 (function () {
-    var STORAGE_KEY = 'ws-v102-first-tour-seen';
+    var STORAGE_KEY = 'ws-v102-first-tour-v2-seen';
     var STEPS = [
         {
             id: 'sample',
-            title: '這是範例卡',
-            text: '這頁用來查遊遊亭的卡價與庫存走勢。第一次打開時，畫面上這張是範例卡，還不是你查到的結果。',
+            title: '這是範例卡片',
+            text: '這頁用來查遊遊亭的卡價與庫存走勢。第一次打開時，畫面上這張是範例卡片，還不是你查到的結果。',
             target: function () { return document.getElementById('resultIdentityStrip'); }
         },
         {
@@ -34,6 +34,16 @@
                 return document.querySelector('.price-trend-header')
                     || document.querySelector('label[for="priceTimeRange"]')
                     || document.getElementById('priceTimeRange');
+            }
+        },
+        {
+            id: 'download',
+            title: '下載價格統計圖',
+            text: '右下角這個按鈕可以把這張卡的價格統計圖下載成圖片，方便分享。',
+            target: function () {
+                var btn = document.getElementById('downloadStatsBtn');
+                if (btn) return btn;
+                return document.getElementById('download-card-tag');
             }
         }
     ];
@@ -116,6 +126,17 @@
         });
     }
 
+    function revealDownloadButton() {
+        var tag = document.getElementById('download-card-tag');
+        var btn = document.getElementById('downloadStatsBtn');
+        if (tag) tag.style.display = 'block';
+        if (btn) btn.classList.add('visible');
+    }
+
+    function restoreDownloadButton() {
+        window.dispatchEvent(new Event('scroll'));
+    }
+
     function visibleTarget(step) {
         var el = step && typeof step.target === 'function' ? step.target() : null;
         if (!el) return null;
@@ -145,6 +166,7 @@
     function layout() {
         if (!active) return;
         var step = STEPS[index];
+        if (step && step.id === 'download') revealDownloadButton();
         var target = visibleTarget(step);
         if (!target) {
             hole.hidden = true;
@@ -183,8 +205,13 @@
         textEl.textContent = step.text;
         nextBtn.textContent = index >= STEPS.length - 1 ? '完成' : '下一步';
 
+        if (step.id === 'download') revealDownloadButton();
+        else restoreDownloadButton();
+
         var target = visibleTarget(step);
-        if (target && typeof target.scrollIntoView === 'function') {
+        var targetPosition = target ? window.getComputedStyle(target).position : '';
+        var parentPosition = target && target.parentElement ? window.getComputedStyle(target.parentElement).position : '';
+        if (target && targetPosition !== 'fixed' && parentPosition !== 'fixed' && typeof target.scrollIntoView === 'function') {
             target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' });
         }
         window.requestAnimationFrame(function () {
@@ -239,10 +266,14 @@
         if (root) root.hidden = true;
         document.documentElement.classList.remove('line-tour-open');
         if (markSeen) markTourSeen();
+        restoreDownloadButton();
         if (lastFocus && typeof lastFocus.focus === 'function') {
             try { lastFocus.focus(); } catch (e) { /* ignore */ }
         }
-        if (typeof window.maybeShowDownloadCoachMark === 'function') {
+        // 教學已說明下載按鈕時，不再另外跳出舊的下載提示
+        if (markSeen && index >= STEPS.length - 1 && typeof window.dismissDownloadCoachMark === 'function') {
+            window.dismissDownloadCoachMark(true);
+        } else if (typeof window.maybeShowDownloadCoachMark === 'function') {
             window.maybeShowDownloadCoachMark();
         }
     }
@@ -279,8 +310,21 @@
         isBlockingCoach: isBlockingCoach
     };
 
+    function keepDownloadButtonVisible() {
+        if (!active || !STEPS[index] || STEPS[index].id !== 'download') return;
+        // 頁面本身會在捲回頂部時藏起下載按鈕；教學第 5 步要等那個處理跑完再強制顯示
+        window.setTimeout(function () {
+            if (!active || !STEPS[index] || STEPS[index].id !== 'download') return;
+            revealDownloadButton();
+            layout();
+        }, 0);
+    }
+
     window.addEventListener('resize', layout);
-    window.addEventListener('scroll', layout, true);
+    window.addEventListener('scroll', function () {
+        layout();
+        keepDownloadButtonVisible();
+    }, true);
     document.addEventListener('keydown', onKeydown);
 
     if (document.readyState === 'loading') {
