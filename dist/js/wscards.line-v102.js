@@ -7760,6 +7760,10 @@ return {
      */
     function softSnapPreviewToTop(topClear) {
         if (landingSnapInProgress || landingSnapDone) return;
+        // 教學捲到價格走勢時，不要被預覽落地的 soft-snap 拽回去
+        if (window.LineFirstTour && typeof window.LineFirstTour.isActive === 'function' && window.LineFirstTour.isActive()) {
+            return;
+        }
         if (reducedMotion || prefersReducedMotion()) {
             landingSnapDone = true;
             return;
