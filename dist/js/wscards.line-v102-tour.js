@@ -1,14 +1,14 @@
 /**
  * line_test_v102 初次使用教學
- * 第一次進入時依序說明：範例卡片、快速搜尋、今日售價、價格走勢時間範圍、下載價格統計圖。
+ * 第一次進入時依序說明：卡片資訊總覽、快速搜尋、今日售價、價格走勢時間範圍、下載價格統計圖。
  */
 (function () {
     var STORAGE_KEY = 'ws-v102-first-tour-v2-seen';
     var STEPS = [
         {
             id: 'sample',
-            title: '這是範例卡片',
-            text: '這頁用來查遊遊亭的卡價與庫存走勢。第一次打開時，畫面上這張是範例卡片，還不是你查到的結果。',
+            title: '卡片資訊總覽',
+            text: '這裡會顯示目前查詢卡片的基本資訊，包含卡圖、卡片名稱、稀有度與卡號，右側則呈現最新售價及價格變動幅度，讓你快速掌握這張卡的市場行情。',
             target: function () { return document.getElementById('resultIdentityStrip'); }
         },
         {
