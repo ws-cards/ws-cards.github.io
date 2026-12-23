@@ -13,8 +13,8 @@
         },
         {
             id: 'search',
-            title: '用快速搜尋找卡',
-            text: '在這裡輸入作品名稱、作品代碼或卡號，例如 PRD/W01-001。不知道卡號時，也可以用下面的作品系列、產品、卡號依序挑選。',
+            title: '快速搜尋卡片',
+            text: '輸入作品名稱、作品代碼或卡號，即可快速搜尋目標卡片。例如：PRD/W84-001。\n\n如果不確定卡號，也可以透過下方的作品系列、產品及卡號篩選條件，逐步找到想查詢的卡片。',
             target: function () { return document.getElementById('market-search-group') || document.getElementById('xxxx'); }
         },
         {
