@@ -7049,6 +7049,10 @@ return {
 
     window.maybeShowDownloadCoachMark = function() {
         if (hasSeenDownloadCoach()) return;
+        // 初次教學進行中時先不要跳出下載提示，避免兩層說明疊在一起
+        if (window.LineFirstTour && typeof window.LineFirstTour.isBlockingCoach === 'function' && window.LineFirstTour.isBlockingCoach()) {
+            return;
+        }
 
         if (_downloadCoachVisible && !isDownloadFabVisible()) {
             var hiddenCoach = getCoachEl();
