@@ -28,8 +28,9 @@
         },
         {
             id: 'range',
-            title: '調整價格走勢範圍',
-            text: '價格走勢預設看近一年，可改成近一個月。滑過折線可看當日價格；12 月 22 日起，同一天可能有 10:00 與 17:00 兩筆。',
+            title: '調整價格走勢',
+            subtitle: '切換價格查詢期間',
+            text: '點擊「近一年」可切換價格查詢期間，查看不同時間範圍的價格變化。將游標移至折線上的資料點，即可查看該時段的詳細價格。',
             target: function () {
                 return document.querySelector('.price-trend-header')
                     || document.querySelector('label[for="priceTimeRange"]')
@@ -54,6 +55,7 @@
     var hole = null;
     var card = null;
     var titleEl = null;
+    var subtitleEl = null;
     var textEl = null;
     var stepEl = null;
     var nextBtn = null;
@@ -101,6 +103,7 @@
             '<div class="line-tour-card" role="dialog" aria-modal="true" aria-labelledby="lineTourTitle" aria-describedby="lineTourText">' +
                 '<p class="line-tour-step" id="lineTourStep"></p>' +
                 '<h2 class="line-tour-title" id="lineTourTitle"></h2>' +
+                '<p class="line-tour-subtitle" id="lineTourSubtitle" hidden></p>' +
                 '<p class="line-tour-text" id="lineTourText"></p>' +
                 '<div class="line-tour-actions">' +
                     '<button type="button" class="line-tour-skip">略過</button>' +
@@ -111,6 +114,7 @@
         hole = root.querySelector('[data-tour-hole]');
         card = root.querySelector('.line-tour-card');
         titleEl = root.querySelector('#lineTourTitle');
+        subtitleEl = root.querySelector('#lineTourSubtitle');
         textEl = root.querySelector('#lineTourText');
         stepEl = root.querySelector('#lineTourStep');
         nextBtn = root.querySelector('.line-tour-next');
@@ -202,6 +206,13 @@
         var step = STEPS[index];
         stepEl.textContent = (index + 1) + ' / ' + STEPS.length;
         titleEl.textContent = step.title;
+        if (step.subtitle) {
+            subtitleEl.hidden = false;
+            subtitleEl.textContent = step.subtitle;
+        } else {
+            subtitleEl.hidden = true;
+            subtitleEl.textContent = '';
+        }
         textEl.textContent = step.text;
         nextBtn.textContent = index >= STEPS.length - 1 ? '完成' : '下一步';
 
