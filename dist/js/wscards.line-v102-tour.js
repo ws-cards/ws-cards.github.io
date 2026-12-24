@@ -149,20 +149,28 @@
         return el;
     }
 
+    function viewportBox() {
+        var vv = window.visualViewport;
+        if (!vv) {
+            return { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+        }
+        return { left: vv.offsetLeft, top: vv.offsetTop, width: vv.width, height: vv.height };
+    }
+
     function placeCard(targetRect) {
         var margin = 12;
         var gap = 12;
         var cardRect = card.getBoundingClientRect();
-        var vw = window.innerWidth;
-        var vh = window.innerHeight;
+        var view = viewportBox();
         var top = targetRect.bottom + gap;
-        if (top + cardRect.height > vh - margin) {
+        if (top + cardRect.height > view.height - margin) {
             top = targetRect.top - gap - cardRect.height;
         }
         if (top < margin) top = margin;
-        var left = targetRect.left;
-        if (left + cardRect.width > vw - margin) left = vw - margin - cardRect.width;
+        // 說明卡以畫面水平置中，避免跟著偏左或偏右的標示區歪掉
+        var left = (view.width - cardRect.width) / 2;
         if (left < margin) left = margin;
+        if (left + cardRect.width > view.width - margin) left = view.width - margin - cardRect.width;
         card.style.top = Math.round(top) + 'px';
         card.style.left = Math.round(left) + 'px';
     }
@@ -183,11 +191,13 @@
         root.classList.remove('is-dim-all');
         card.style.transform = '';
         var rect = target.getBoundingClientRect();
+        var view = viewportBox();
         var pad = 8;
-        var top = Math.max(8, rect.top - pad);
-        var left = Math.max(8, rect.left - pad);
-        var width = Math.min(window.innerWidth - left - 8, rect.width + pad * 2);
-        var height = Math.min(window.innerHeight - top - 8, rect.height + pad * 2);
+        // 固定層對齊可視區域；iPhone 上網址列伸縮時，要扣掉 visualViewport 偏移
+        var top = Math.max(8, rect.top - view.top - pad);
+        var left = Math.max(8, rect.left - view.left - pad);
+        var width = Math.min(view.width - left - 8, rect.width + pad * 2);
+        var height = Math.min(view.height - top - 8, rect.height + pad * 2);
         hole.hidden = false;
         hole.style.top = Math.round(top) + 'px';
         hole.style.left = Math.round(left) + 'px';
@@ -212,7 +222,7 @@
         if (!target) return;
         var rect = target.getBoundingClientRect();
         var cardHeight = card ? card.offsetHeight : 220;
-        var viewH = window.innerHeight;
+        var viewH = viewportBox().height;
         var topClear = navbarClearance();
         // 目標放在導覽列下方，並盡量留出下方空間給教學卡
         var desiredTop = topClear;
@@ -383,6 +393,10 @@
         layout();
         keepDownloadButtonVisible();
     }, true);
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', layout);
+        window.visualViewport.addEventListener('scroll', layout);
+    }
     document.addEventListener('keydown', onKeydown);
 
     if (document.readyState === 'loading') {

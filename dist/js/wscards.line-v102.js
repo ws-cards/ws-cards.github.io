@@ -7805,6 +7805,15 @@ return {
      */
     function updateStripFade(t) {
         if (!identityStrip) return;
+        // 教學第 3 步要看今日售價；捲動交接不能把識別帶淡掉
+        if (window.LineFirstTour && typeof window.LineFirstTour.isActive === 'function' && window.LineFirstTour.isActive()) {
+            identityStrip.style.opacity = '1';
+            identityStrip.style.transform = '';
+            identityStrip.style.pointerEvents = '';
+            identityStrip.classList.remove('is-strip-faded');
+            identityStrip.setAttribute('aria-hidden', 'false');
+            return;
+        }
 
         var fade = smoothstep(clamp(t, 0, 1));
         var opacity = 1 - fade;
@@ -8011,6 +8020,17 @@ return {
 
     function updateHandoff() {
         if (!cacheEls(false)) return;
+
+        // 教學進行中固定識別帶，避免飛入卡面蓋住第 3 步的今日售價
+        if (window.LineFirstTour && typeof window.LineFirstTour.isActive === 'function' && window.LineFirstTour.isActive()) {
+            hideFlight();
+            setSlotVisibility(true, true);
+            identityStrip.style.opacity = '1';
+            identityStrip.style.transform = '';
+            identityStrip.style.pointerEvents = '';
+            identityStrip.classList.remove('is-strip-faded');
+            return;
+        }
 
         reducedMotion = prefersReducedMotion();
         if (reducedMotion || !hasReadySource()) {
