@@ -201,6 +201,43 @@
         });
     }
 
+    function navbarClearance() {
+        var header = document.querySelector('.main-header');
+        if (!header) return 12;
+        var rect = header.getBoundingClientRect();
+        return Math.max(12, Math.round(rect.bottom + 8));
+    }
+
+    function scrollTargetForTour(target) {
+        if (!target) return;
+        var rect = target.getBoundingClientRect();
+        var cardHeight = card ? card.offsetHeight : 220;
+        var viewH = window.innerHeight;
+        var topClear = navbarClearance();
+        // 目標放在導覽列下方，並盡量留出下方空間給教學卡
+        var desiredTop = topClear;
+        var roomBelow = viewH - desiredTop - rect.height - cardHeight - 24;
+        if (roomBelow < 0) {
+            desiredTop = Math.max(8, viewH - cardHeight - rect.height - 20);
+        }
+        var delta = rect.top - desiredTop;
+        if (Math.abs(delta) > 2) {
+            window.scrollBy(0, delta);
+        }
+    }
+
+    function settleStepScroll(stepIndex) {
+        if (!active || index !== stepIndex) return;
+        var step = STEPS[index];
+        var target = visibleTarget(step);
+        var targetPosition = target ? window.getComputedStyle(target).position : '';
+        var parentPosition = target && target.parentElement ? window.getComputedStyle(target.parentElement).position : '';
+        if (target && targetPosition !== 'fixed' && parentPosition !== 'fixed') {
+            scrollTargetForTour(target);
+        }
+        layout();
+    }
+
     function showStep(nextIndex) {
         index = nextIndex;
         var step = STEPS[index];
@@ -219,15 +256,18 @@
         if (step.id === 'download') revealDownloadButton();
         else restoreDownloadButton();
 
-        var target = visibleTarget(step);
-        var targetPosition = target ? window.getComputedStyle(target).position : '';
-        var parentPosition = target && target.parentElement ? window.getComputedStyle(target.parentElement).position : '';
-        if (target && targetPosition !== 'fixed' && parentPosition !== 'fixed' && typeof target.scrollIntoView === 'function') {
-            target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' });
-        }
+        settleStepScroll(index);
+        // 手機捲動時預覽會展開，頁面高度改變後要再對一次位置
+        [90, 240, 480].forEach(function (delay) {
+            window.setTimeout(function () { settleStepScroll(index); }, delay);
+        });
         window.requestAnimationFrame(function () {
-            layout();
-            nextBtn.focus();
+            settleStepScroll(index);
+            try {
+                nextBtn.focus({ preventScroll: true });
+            } catch (e) {
+                nextBtn.focus();
+            }
         });
     }
 
@@ -278,8 +318,14 @@
         document.documentElement.classList.remove('line-tour-open');
         if (markSeen) markTourSeen();
         restoreDownloadButton();
+        // 第五步完成後回到頁面頂端，方便接著查自己的卡
+        if (index >= STEPS.length - 1) {
+            try { window.scrollTo(0, 0); } catch (e) { window.scrollTo(0, 0); }
+        }
         if (lastFocus && typeof lastFocus.focus === 'function') {
-            try { lastFocus.focus(); } catch (e) { /* ignore */ }
+            try { lastFocus.focus({ preventScroll: true }); } catch (e) {
+                try { lastFocus.focus(); } catch (e2) { /* ignore */ }
+            }
         }
         // 教學已說明下載按鈕時，不再另外跳出舊的下載提示
         if (markSeen && index >= STEPS.length - 1 && typeof window.dismissDownloadCoachMark === 'function') {
@@ -318,7 +364,8 @@
 
     window.LineFirstTour = {
         start: start,
-        isBlockingCoach: isBlockingCoach
+        isBlockingCoach: isBlockingCoach,
+        isActive: function () { return active; }
     };
 
     function keepDownloadButtonVisible() {
