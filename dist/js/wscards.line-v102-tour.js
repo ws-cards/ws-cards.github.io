@@ -236,14 +236,29 @@
         }
     }
 
+    function scrollPriceStepIntoView(priceEl) {
+        var strip = document.getElementById('resultIdentityStrip') || priceEl;
+        if (!strip) return;
+        // 第 3 步停在整張卡片資訊：卡圖、卡名與售價一起出現，售價仍是標示目標
+        var delta = strip.getBoundingClientRect().top - navbarClearance();
+        if (Math.abs(delta) > 2) {
+            window.scrollBy(0, delta);
+        }
+    }
+
     function settleStepScroll(stepIndex) {
         if (!active || index !== stepIndex) return;
         var step = STEPS[index];
         var target = visibleTarget(step);
-        var targetPosition = target ? window.getComputedStyle(target).position : '';
-        var parentPosition = target && target.parentElement ? window.getComputedStyle(target.parentElement).position : '';
-        if (target && targetPosition !== 'fixed' && parentPosition !== 'fixed') {
-            scrollTargetForTour(target);
+        var scrollEl = target;
+        if (step && step.id === 'price') {
+            scrollEl = document.getElementById('resultIdentityStrip') || target;
+        }
+        var targetPosition = scrollEl ? window.getComputedStyle(scrollEl).position : '';
+        var parentPosition = scrollEl && scrollEl.parentElement ? window.getComputedStyle(scrollEl.parentElement).position : '';
+        if (scrollEl && targetPosition !== 'fixed' && parentPosition !== 'fixed') {
+            if (step && step.id === 'price') scrollPriceStepIntoView(target);
+            else scrollTargetForTour(target);
         }
         layout();
     }
