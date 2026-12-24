@@ -21,8 +21,7 @@
   <meta name="twitter:image:alt" content="卡片雲 — 卡牌玩家查價的新方式">
   <title>卡片雲 | 卡牌資訊一站整合</title>
   <meta name="description" content="查價、牌組、漲幅、庫存一站整合。WS 卡牌玩家的實用小工具。">
-  
-  <!-- SEO Meta Tags -->
+  <meta name="theme-color" content="#0a0a09">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <meta name="keywords" content="WS卡牌, 查價, 卡片搜尋, 牌組, 漲幅排行, Weiss Schwarz">
   <meta name="author" content="ws-cards devilFox">
@@ -71,2445 +70,796 @@
           "@type": "ListItem",
           "position": 2,
           "name": "功能總覽",
-          "item": "https://ws-cards.cloud/#products"
+          "item": "https://ws-cards.cloud/landingPage_6.html#tools"
         }
       ]
     }
   </script>
 
   <script>
-    // Bump WS_BANNER_ID whenever the announcement text changes so people who
-    // dismissed the previous one still see the new one. Runs before first paint
-    // so a dismissed bar never flashes and then collapses.
-    window.WS_BANNER_ID = 'deck-total-calculator';
-    try {
-      if (localStorage.getItem('ws_cards_banner_dismissed') === window.WS_BANNER_ID) {
-        document.documentElement.classList.add('is-banner-hidden');
-      }
-    } catch (err) { /* storage unavailable; show the banner */ }
-
-    // The scroll-reveal hidden state is scoped to this class, set before first
-    // paint. If the main script never runs, the class is never added and the
-    // page stays fully visible instead of blank.
-    document.documentElement.classList.add('has-reveal');
+    document.documentElement.classList.add('js');
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/landing-page/bd_w54_070ssp.png" fetchpriority="high">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --bg: #fafafa;
-      --bg-alt: #f4f4f5;
-      --bg-card: #ffffff;
-      --bg-dark: #0a0a0a;
-      --text: #0a0a0a;
-      --text-muted: #52525b;
-      --text-light: #71717a;
-      --text-on-dark: #ffffff;
-      --text-muted-dark: rgba(255,255,255,0.7);
-      --accent-green: #22c55e;
-      --accent-gold: #fbbf24;
-      /* Site's actual logo green (PRODUCT.md), kept distinct from --accent-green
-         which is the crypto-style price-up color and must not be conflated. */
-      --brand-green: #8cc351;
-      --brand-green-deep: #5f8f2e;
-      --border: rgba(0,0,0,0.08);
-      --border-strong: rgba(0,0,0,0.14);
-      --border-dark: rgba(255,255,255,0.12);
-      --radius-sm: 8px;
-      --radius-lg: 16px;
-      --radius-xl: 20px;
-      --shadow-soft: 0 24px 80px rgba(0,0,0,0.12);
-      --shadow-card: 0 2px 12px rgba(0,0,0,0.06);
-      --container-max: 1200px;
-      /* System CJK fonts sit before Noto Sans TC so Chinese text paints without
-         waiting on a webfont download. Noto stays as the fallback for platforms
-         that ship neither PingFang nor JhengHei. */
-      --font-cjk: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC';
-      --font-display: 'Noto Sans TC', var(--font-cjk), sans-serif;
-      --font-body: 'Manrope', var(--font-cjk), sans-serif;
-      --font-mono: 'JetBrains Mono', 'Consolas', var(--font-cjk), monospace;
-      --nav-height: 64px;
-      --banner-height: 40px;
+      --ink: #0a0a09;
+      --lav: #b9b6e9;
+      --paper: #f2f2f9;
+      --muted: hsl(214 3% 66%);
+      --dim: hsl(214 3% 58%);
+      --line: rgba(255,255,255,.08);
+      --up: hsl(124 60% 60%);
+      --down: hsl(0 84% 60%);
+      --gut: 16px;
+      --nav-h: 56px;
+      --sec: clamp(88px, 12vw, 168px);
+      --z-hero: .64;
+      --z-reel: .56;
+      --font: 'Google Sans', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    }
+    @media (min-width: 768px) {
+      :root { --gut: 32px; --z-hero: .78; --z-reel: .54; }
+    }
+    @media (min-width: 1200px) {
+      :root { --gut: 48px; --z-hero: .9; --z-reel: .64; }
     }
 
-    html { scroll-behavior: smooth; }
-
-    #products,
-    #features,
-    #pricing,
-    #cta {
-      scroll-margin-top: calc(var(--banner-height) + var(--nav-height) + 20px);
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      background: var(--ink);
+      scroll-padding-top: calc(var(--nav-h) + 16px);
+      -webkit-text-size-adjust: 100%;
     }
-
-    /* Skip-link target only; never reached by tabbing, so no ring needed. */
-    #main:focus { outline: none; }
-
     body {
-      font-family: var(--font-body);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      overflow-x: hidden;
+      margin: 0;
+      background: var(--ink);
+      color: #fff;
+      font: 400 17px/1.5 var(--font);
+      letter-spacing: -0.01em;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
     }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; }
+    h1, h2, h3, p, ul, figure { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    h1, h2, h3 { font-weight: 500; text-wrap: balance; }
+    h1 em, h2 em { font-style: normal; color: var(--lav); }
+    :focus-visible { outline: 2px solid var(--lav); outline-offset: 3px; border-radius: 6px; }
 
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-
-    .container {
-      max-width: var(--container-max);
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* ========== FOCUS ========== */
-    /* The page alternates light and dark surfaces, so the ring flips colour
-       rather than relying on one that only reads on half of them. */
-    :focus-visible {
-      outline: 2px solid var(--text);
-      outline-offset: 3px;
-    }
-
-    .announce :focus-visible,
-    .navbar :focus-visible,
-    .hero :focus-visible,
-    .mid-cta :focus-visible,
-    .final-cta :focus-visible,
-    .footer :focus-visible,
-    .code-block :focus-visible {
-      outline-color: var(--text-on-dark);
-    }
-
-    .skip-link {
+    .skip {
       position: absolute;
-      left: 16px;
-      top: -100px;
-      z-index: 1002;
-      padding: 10px 18px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-card);
-      color: var(--text);
-      font-size: 0.85rem;
-      font-weight: 600;
+      left: 12px;
+      top: -60px;
+      z-index: 100;
+      background: var(--lav);
+      color: var(--ink);
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-weight: 500;
       text-decoration: none;
-      transition: top 0.2s;
+    }
+    .skip:focus { top: 8px; }
+
+    .wrap {
+      max-width: calc(1200px + 2 * var(--gut));
+      margin-inline: auto;
+      padding-inline: var(--gut);
     }
 
-    .skip-link:focus {
-      top: calc(var(--banner-height) + 12px);
-    }
-
-    /* ========== ICONS ========== */
-    /* Inline sprite replaces Font Awesome: 7 glyphs instead of a 59 KB
-       render-blocking stylesheet plus a 78 KB webfont. */
-    .ico-sprite {
-      position: absolute;
-      width: 0;
-      height: 0;
-      overflow: hidden;
-    }
-
-    .ico {
-      width: 1em;
-      height: 1em;
-      flex-shrink: 0;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      vertical-align: -0.125em;
-    }
-
-    /* ========== ANNOUNCEMENT ========== */
-    .announce {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 1001;
-      height: var(--banner-height);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--bg-dark);
-      border-bottom: 1px solid var(--border-dark);
-      font-size: 0.78rem;
-      color: var(--text-muted-dark);
-    }
-
-    .announce a {
-      color: var(--text-on-dark);
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    /* Every offset below is calc'd from --banner-height, so zeroing the variable
-       is all it takes to reclaim the space the bar occupied. */
-    html.is-banner-hidden { --banner-height: 0px; }
-    .is-banner-hidden .announce { display: none; }
-
-    .announce__close {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      display: inline-flex;
-      align-items: center;
-      padding: 7px;
-      background: none;
-      border: none;
-      border-radius: 0;
-      font-size: 0.8rem;
-      color: var(--text-muted-dark);
-      cursor: pointer;
-      transition: color 0.2s, background 0.2s;
-    }
-
-    .announce__close:hover {
-      color: var(--text-on-dark);
-      background: rgba(255,255,255,0.08);
-    }
-
-    .announce__badge {
-      flex-shrink: 0;
-      font-family: var(--font-mono);
-      background: rgba(255,255,255,0.1);
-      padding: 2px 8px;
-      border-radius: 0;
-      font-size: 0.65rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      animation: badgePulse 2.8s ease-in-out infinite;
-    }
-
-    /* ========== NAVBAR ========== */
-    .navbar {
-      position: fixed;
-      top: var(--banner-height);
-      left: 0; right: 0;
-      z-index: 1000;
-      height: var(--nav-height);
-      display: flex;
-      align-items: center;
-      background: rgba(9,9,9,0.6);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid transparent;
-      transition: border-color 0.3s, background 0.3s;
-    }
-
-    .navbar.scrolled {
-      border-color: var(--border-dark);
-      background: rgba(9,9,9,0.92);
-    }
-
-    .navbar__inner {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      width: 100%;
-      max-width: var(--container-max);
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    .navbar__logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text-on-dark);
-      font-weight: 600;
-      font-size: 0.95rem;
-      letter-spacing: -0.01em;
-    }
-
-    .navbar__logo-icon {
-      width: 28px; height: 28px;
-      background: var(--text-on-dark);
-      color: var(--bg-dark);
-      border-radius: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-display);
-      font-size: 1rem;
-    }
-
-    .navbar__links {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-      list-style: none;
-    }
-
-    .navbar__links a {
-      text-decoration: none;
-      color: var(--text-muted-dark);
-      font-size: 0.8rem;
+    .type-statement {
+      font-size: clamp(36px, 5.1vw, 72px);
       font-weight: 500;
-      transition: color 0.2s;
-      position: relative;
-    }
-
-    .navbar__links a:hover { color: var(--text-on-dark); }
-
-    .navbar__links a.is-active {
-      color: var(--text-on-dark);
-    }
-
-    .navbar__links a.is-active::after {
-      content: '';
-      position: absolute;
-      bottom: -4px;
-      left: 0; right: 0;
-      height: 1px;
-      background: rgba(255,255,255,0.55);
-      border-radius: 0;
-      transition: opacity 0.3s;
-    }
-
-    .navbar__actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      justify-content: flex-end;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 18px;
-      border-radius: 100px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.2s, opacity 0.2s, background 0.2s, border-color 0.2s;
-      font-family: var(--font-body);
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-    }
-
-    .btn:active { transform: scale(0.98); }
-
-    .btn--primary {
-      background: var(--text-on-dark);
-      color: var(--bg-dark);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .btn--primary::after {
-      content: '';
-      position: absolute;
-      top: 0; left: -80%;
-      width: 50%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(0,0,0,0.07), transparent);
-      transform: skewX(-20deg);
-    }
-
-    .btn--primary:hover { opacity: 0.9; }
-
-    .btn--primary:hover::after {
-      animation: btnShimmer 0.55s ease forwards;
-    }
-
-    @keyframes btnShimmer {
-      to { left: 150%; }
-    }
-
-    .navbar__toggle {
-      display: none;
-      background: none;
-      border: none;
-      font-size: 1.25rem;
-      color: var(--text-on-dark);
-      cursor: pointer;
-    }
-
-    /* ========== HERO ========== */
-    .hero {
-      min-height: 100vh;
-      /* dvh excludes mobile browser chrome, which 100vh does not. */
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: calc(var(--banner-height) + var(--nav-height) + 80px) 24px 60px;
-      background: var(--bg-dark);
-      color: var(--text-on-dark);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero__brand {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 500;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--text-muted-dark);
-      margin-bottom: 32px;
-    }
-
-    .hero__title {
-      font-family: var(--font-display);
-      font-size: clamp(3rem, 8vw, 5.5rem);
-      font-weight: 400;
-      line-height: 1.02;
-      max-width: 920px;
-      letter-spacing: -0.03em;
-      position: relative;
-      z-index: 1;
-    }
-
-    .hero__title em {
-      font-style: italic;
-    }
-
-    .hero__subtitle {
-      margin-top: 28px;
-      font-size: clamp(1rem, 2vw, 1.125rem);
-      color: var(--text-muted-dark);
-      max-width: 480px;
-      line-height: 1.75;
-      position: relative;
-      z-index: 1;
-    }
-
-    .hero__cta {
-      display: flex;
-      gap: 12px;
-      margin-top: 40px;
-      flex-wrap: wrap;
-      justify-content: center;
-      position: relative;
-      z-index: 1;
-    }
-
-    .hero__subnav {
-      margin-top: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--text-muted-dark);
-      position: relative;
-      z-index: 1;
-    }
-
-    .hero__subnav a {
-      color: var(--text-on-dark);
-      text-decoration: none;
-      border-bottom: 1px solid rgba(255,255,255,0.2);
-      transition: border-color 0.2s, opacity 0.2s;
-      opacity: 0.85;
-    }
-
-    .hero__subnav a:hover {
-      opacity: 1;
-      border-color: rgba(255,255,255,0.85);
-    }
-
-    .hero__trust {
-      margin-top: 80px;
-      width: 100%;
-      max-width: 900px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .hero__trust-label {
-      font-size: 0.75rem;
-      color: var(--text-muted-dark);
-      margin-bottom: 24px;
-      letter-spacing: 0.02em;
-    }
-
-    /* ========== SECTION COMMON ========== */
-    .section { padding: 100px 0; }
-    .section--alt {
-      background:
-        radial-gradient(ellipse 70% 55% at 15% 50%, rgba(255,255,255,0.55) 0%, transparent 60%),
-        radial-gradient(ellipse 50% 45% at 88% 48%, rgba(244,244,245,0.9) 0%, transparent 60%),
-        var(--bg-alt);
-    }
-    .section--white { background: var(--bg-card); }
-
-    .section__title {
-      font-family: var(--font-display);
-      font-size: clamp(2rem, 4vw, 3rem);
-      font-weight: 400;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-    }
-
-    .section__subtitle {
-      margin-top: 16px;
-      color: var(--text-muted);
-      font-size: 1rem;
-      max-width: 520px;
-      line-height: 1.7;
-    }
-
-    .section__header {
-      text-align: center;
-      margin-bottom: 56px;
-    }
-
-    .section__header .section__subtitle {
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    /* ========== SCROLL REVEAL ==========
-       Sections lift into place instead of appearing. Two knobs per element:
-       --reveal-shift (how far it travels) and --reveal-delay (set by JS for
-       staggered groups). The travel is deliberately small — 28px reads as the
-       block settling, not as it flying in from off-screen.
-
-       Note the unscoped rule stays visible: it is the no-JS floor. Only
-       .has-reveal (added pre-paint) hides anything. */
-    .reveal {
-      opacity: 1;
-      transform: none;
-    }
-
-    .has-reveal .reveal {
-      opacity: 0;
-      transform: translate3d(0, var(--reveal-shift, 28px), 0);
-      transition:
-        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
-        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
-      will-change: opacity, transform;
-    }
-
-    .has-reveal .reveal.visible {
-      opacity: 1;
-      transform: none;
-      /* Dropped once the element has landed so the compositor layer is not
-         held for the rest of the session. */
-      will-change: auto;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .has-reveal .reveal {
-        opacity: 1;
-        transform: none;
-        transition: none;
-      }
-    }
-
-    /* ========== PRODUCTS: featured tile + price ledger ==========
-       Five same-size icon-cards is the bento template every SaaS deck now
-       ships; a card shop's tools are not five equal peers, so they no
-       longer read like one. Trends is the flagship and gets room; the rest
-       read as a posted price board — lines, not tiles. */
-    .products {
-      display: grid;
-      grid-template-columns: 1.1fr 1fr;
-      gap: 20px;
-      align-items: stretch;
-    }
-
-    .product-feature {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      padding: 36px;
-      background: var(--bg-dark);
-      color: var(--text-on-dark);
-      border-radius: var(--radius-lg);
-      text-decoration: none;
-      overflow: hidden;
-      min-height: 320px;
-      transition: transform 0.25s;
-    }
-
-    .product-feature:hover { transform: translateY(-4px); }
-
-    .product-feature::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: repeating-linear-gradient(115deg, rgba(140,195,81,0.16) 0px, rgba(140,195,81,0.16) 1px, transparent 1px, transparent 38px);
-      mask-image: radial-gradient(ellipse 95% 85% at 25% 15%, #000 5%, transparent 75%);
-      -webkit-mask-image: radial-gradient(ellipse 95% 85% at 25% 15%, #000 5%, transparent 75%);
-    }
-
-    .product-feature__tag {
-      position: relative;
-      z-index: 1;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--brand-green);
-    }
-
-    .product-feature h3 {
-      position: relative;
-      z-index: 1;
-      font-family: var(--font-display);
-      font-size: clamp(1.6rem, 3vw, 2.15rem);
-      font-weight: 400;
-      line-height: 1.15;
-      letter-spacing: -0.01em;
-      max-width: 18ch;
-      margin: 16px 0 12px;
-    }
-
-    .product-feature p {
-      position: relative;
-      z-index: 1;
-      color: var(--text-muted-dark);
-      font-size: 0.9rem;
-      line-height: 1.7;
-      max-width: 32ch;
-    }
-
-    .product-feature__cta {
-      position: relative;
-      z-index: 1;
-      margin-top: auto;
-      padding-top: 28px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--text-on-dark);
-      transition: gap 0.2s;
-    }
-
-    .product-feature:hover .product-feature__cta,
-    .product-feature:focus-visible .product-feature__cta { gap: 13px; }
-
-    .product-ledger {
-      display: flex;
-      flex-direction: column;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      background: var(--bg-card);
-    }
-
-    .product-ledger__row {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 18px 22px;
-      text-decoration: none;
-      color: inherit;
-      border-bottom: 1px solid var(--border);
-      transition: background 0.2s;
-    }
-
-    .product-ledger__row:last-child { border-bottom: none; }
-
-    .product-ledger__row:hover,
-    .product-ledger__row:focus-visible {
-      background: var(--bg-alt);
-    }
-
-    .product-ledger__row:hover .product-ledger__body,
-    .product-ledger__row:hover .product-ledger__tag,
-    .product-ledger__row:focus-visible .product-ledger__body,
-    .product-ledger__row:focus-visible .product-ledger__tag {
-      transform: translateX(6px);
-    }
-
-    .product-ledger__tag,
-    .product-ledger__body {
-      transition: transform 0.2s;
-    }
-
-    .product-ledger__tag {
-      flex-shrink: 0;
-      width: 60px;
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-light);
-    }
-
-    .product-ledger__body { flex: 1; min-width: 0; }
-
-    .product-ledger__title {
-      display: block;
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-
-    .product-ledger__desc {
-      display: block;
-      margin-top: 2px;
-      font-size: 0.78rem;
-      color: var(--text-light);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .product-ledger__arrow {
-      flex-shrink: 0;
-      font-size: 0.8rem;
-      color: var(--text-light);
-      transition: transform 0.2s, color 0.2s;
-    }
-
-    .product-ledger__row:hover .product-ledger__arrow {
-      transform: translateX(4px);
-      color: var(--text);
-    }
-
-    .product-ledger__row--flagship .product-ledger__tag { color: var(--brand-green-deep); }
-
-
-    /* ========== FEATURE BLOCKS ========== */
-    .feature {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 64px;
-      align-items: center;
-      padding: 80px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .feature:last-child { border-bottom: none; }
-
-    .feature--reverse .feature__content { order: 2; }
-    .feature--reverse .feature__visual { order: 1; }
-
-    .feature__content h2 {
-      font-family: var(--font-display);
-      font-size: clamp(1.8rem, 3.5vw, 2.4rem);
-      font-weight: 400;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      margin-bottom: 16px;
-    }
-
-    .feature__content p {
-      color: var(--text-muted);
-      line-height: 1.75;
-      margin-bottom: 24px;
-      font-size: 0.95rem;
-    }
-
-    .feature__link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text);
-      text-decoration: none;
-      transition: gap 0.2s;
-    }
-
-    .feature__link:hover { gap: 10px; }
-
-    /* ========== FEATURE MEDIA ========== */
-    .feature__visual {
-      content-visibility: auto;
-      contain-intrinsic-size: 0 380px;
-    }
-
-    .feature__media {
-      position: relative;
-      border-radius: var(--radius-xl);
-      border: 1px solid var(--border-dark);
-      box-shadow: var(--shadow-soft);
-      min-height: 340px;
-      padding: 24px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      color: var(--text-on-dark);
-      background: linear-gradient(145deg, #141414 0%, #090909 55%, #161616 100%);
-    }
-
-    .feature__media::before {
-      content: '';
-      position: absolute;
-      inset: -30% auto auto -20%;
-      width: 220px;
-      height: 220px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 70%);
-      pointer-events: none;
-    }
-
-    .feature__rows {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin: 0;
-      padding: 0;
-    }
-
-    .feature__rows li {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(255,255,255,0.05);
-      font-size: 0.76rem;
-    }
-
-    .feature__rows strong {
-      font-family: var(--font-mono);
-      font-weight: 500;
-      font-size: 0.68rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-muted-dark);
-    }
-
-    .feature__rows em {
-      font-style: normal;
-      font-weight: 600;
-      font-size: 0.82rem;
-    }
-
-    .feature__rows .is-up { color: var(--accent-green); }
-    .feature__rows .is-hot { color: var(--accent-gold); }
-
-    /* These two panels hold placeholder figures rather than a real screenshot,
-       so they say so instead of passing themselves off as live data. */
-    .feature__mock-tag {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      padding: 4px 10px;
-      border: 1px solid var(--border-dark);
-      border-radius: 100px;
-      background: rgba(255,255,255,0.06);
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      color: var(--text-muted-dark);
-      pointer-events: none;
-    }
-
-    .feature__media[data-theme="search"] {
-      background: linear-gradient(145deg, #101317 0%, #08090b 55%, #141a21 100%);
-    }
-
-    .feature__media[data-theme="decks"] {
-      background: linear-gradient(145deg, #17120b 0%, #0b0906 52%, #18140d 100%);
-    }
-
-    .feature__media[data-theme="ranking"] {
-      background: linear-gradient(145deg, #111313 0%, #090a0a 52%, #141717 100%);
-    }
-
-    .feature__media[data-theme="analysis"] {
-      background: linear-gradient(145deg, #120f15 0%, #08070a 55%, #191320 100%);
-    }
-
-    .feature__media--shot {
-      padding: 0;
-      justify-content: flex-end;
-      background: #0b0b0b;
-      isolation: isolate;
-    }
-
-    /* ========== MID CTA ========== */
-    .mid-cta {
-      background: var(--bg-dark);
-      color: var(--text-on-dark);
-      padding: 100px 0;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .mid-cta__title {
-      font-family: var(--font-display);
-      font-size: clamp(2rem, 4vw, 3rem);
-      font-weight: 400;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      max-width: 640px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 1;
-    }
-
-    .mid-cta__text {
-      margin-top: 16px;
-      color: var(--text-muted-dark);
-      font-size: 1rem;
-      max-width: 480px;
-      margin-left: auto;
-      margin-right: auto;
-      position: relative;
-      z-index: 1;
-    }
-
-    .mid-cta__btn { margin-top: 32px; position: relative; z-index: 1; }
-
-    /* ========== SETUP ========== */
-    .setup {
-      display: grid;
-      grid-template-columns: 1fr 1.1fr;
-      gap: 64px;
-      align-items: center;
-    }
-
-    .setup__label {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-
-    .setup__title {
-      font-family: var(--font-display);
-      font-size: clamp(1.8rem, 3.5vw, 2.4rem);
-      font-weight: 400;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      margin-bottom: 16px;
-    }
-
-    .setup__text {
-      color: var(--text-muted);
-      line-height: 1.75;
-      font-size: 0.95rem;
-    }
-
-    .code-block {
-      background: var(--bg-dark);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      border: 1px solid var(--border-dark);
-    }
-
-    .code-block__header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--border-dark);
-    }
-
-    .code-block__label {
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-muted-dark);
-    }
-
-    .code-block__copy {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border-radius: 6px;
-      border: 1px solid var(--border-dark);
-      background: rgba(255,255,255,0.04);
-      color: var(--text-on-dark);
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .code-block__copy:hover { background: rgba(255,255,255,0.08); }
-    .code-block__copy.is-copied { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.3); }
-
-    .code-block__body {
-      padding: 20px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      line-height: 1.8;
-      color: rgba(250,250,250,0.8);
-      overflow-x: auto;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      word-break: normal;
-    }
-
-    .code-block__body .comment { color: rgba(250,250,250,0.35); }
-    .code-block__body .url { color: #93c5fd; }
-
-    /* ========== PRICING: free | sponsor ========== */
-    .pricing {
-      padding: 100px 0;
-      background: var(--bg-alt);
-    }
-
-    .pricing .section__header {
-      text-align: left;
-      margin-bottom: 48px;
-    }
-
-    .pricing__grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 32px;
-      align-items: stretch;
-    }
-
-    .pricing__plan {
-      display: flex;
-      flex-direction: column;
-      padding: 36px 32px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      min-height: 100%;
-    }
-
-    .pricing__plan--free {
-      background: var(--bg-card);
-    }
-
-    .pricing__plan--sponsor {
-      background: transparent;
-      border-color: var(--border-strong);
-    }
-
-    .pricing__label {
-      font-family: var(--font-body);
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--text-light);
-    }
-
-    .pricing__price {
-      margin-top: 12px;
-      font-family: var(--font-display);
-      font-size: clamp(2rem, 3.5vw, 2.75rem);
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-
-    .pricing__price span {
-      display: block;
-      margin-top: 6px;
-      font-family: var(--font-body);
-      font-size: 0.95rem;
-      font-weight: 500;
-      letter-spacing: 0;
-      color: var(--text-muted);
-    }
-
-    .pricing__text {
-      margin-top: 18px;
-      margin-bottom: 28px;
-      flex: 1;
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      line-height: 1.7;
-      max-width: 34em;
-    }
-
-    .pricing__plan .btn {
-      align-self: flex-start;
-      margin-top: auto;
-    }
-
-    .pricing__plan--free .btn--primary {
-      background: #b3ec7b;
-      color: #15220d;
-      padding: 14px 22px;
-      border: 1px solid transparent;
-    }
-
-    .btn--secondary {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      padding: 14px 22px;
-    }
-
-    .btn--secondary:hover {
-      background: var(--bg-card);
-      border-color: var(--text);
-    }
-
-    /* ========== FINAL CTA ========== */
-    .final-cta {
-      padding: 120px 0;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      background: var(--bg-dark);
-      color: var(--text-on-dark);
-    }
-
-    .final-cta__box {
-      max-width: 640px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 1;
-    }
-
-    .final-cta__title {
-      font-family: var(--font-display);
-      font-size: clamp(2.5rem, 5vw, 3.5rem);
-      font-weight: 400;
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-    }
-
-    .final-cta__text {
-      margin-top: 16px;
-      color: var(--text-muted-dark);
-      font-size: 1rem;
-    }
-
-    .final-cta__buttons {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 36px;
-      flex-wrap: wrap;
-    }
-
-    /* ========== FOOTER ========== */
-    .footer {
-      padding: 60px 0 32px;
-      border-top: 1px solid var(--border-dark);
-      background: var(--bg-dark);
-      color: var(--text-on-dark);
-    }
-
-    .footer .navbar__logo { margin-bottom: 0; }
-
-    .footer__grid {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1fr;
-      gap: 48px;
-      margin-bottom: 48px;
-    }
-
-    .footer__brand p {
-      margin-top: 12px;
-      font-size: 0.85rem;
-      color: var(--text-muted-dark);
-      line-height: 1.7;
-      max-width: 300px;
-    }
-
-    .footer__col h4 {
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-muted-dark);
-      margin-bottom: 16px;
-    }
-
-    .footer__col ul { list-style: none; }
-    .footer__col li { margin-bottom: 10px; }
-
-    .footer__col a {
-      text-decoration: none;
-      color: var(--text-muted-dark);
-      font-size: 0.85rem;
-      transition: color 0.2s;
-    }
-
-    .footer__col a:hover { color: var(--text-on-dark); }
-
-    .footer__bottom {
-      padding-top: 24px;
-      border-top: 1px solid var(--border-dark);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--text-muted-dark);
-      flex-wrap: wrap;
-      gap: 12px;
-      letter-spacing: 0.04em;
-    }
-
-    .footer__mode {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      border: 1px solid var(--border-dark);
-      border-radius: 6px;
-      overflow: hidden;
-      font-size: 0.65rem;
-      letter-spacing: 0.1em;
-    }
-
-    .footer__mode span {
-      padding: 6px 12px;
-    }
-
-    .footer__mode span:first-child {
-      background: rgba(255,255,255,0.08);
-      color: var(--text-on-dark);
-    }
-
-    /* ========== RESPONSIVE ========== */
-    @media (max-width: 900px) {
-      .products { grid-template-columns: 1fr; }
-
-      .feature,
-      .feature--reverse {
-        grid-template-columns: 1fr;
-        gap: 40px;
-      }
-      .feature--reverse .feature__content,
-      .feature--reverse .feature__visual { order: unset; }
-
-      .setup { grid-template-columns: 1fr; gap: 40px; }
-      .footer__grid { grid-template-columns: 1fr 1fr; gap: 32px; }
-    }
-
-    @media (max-width: 640px) {
-      .product-feature { padding: 26px; min-height: 260px; }
-    }
-
-    @media (max-width: 768px) {
-      .navbar__links {
-        display: flex;
-        flex-direction: column;
-        position: absolute;
-        top: var(--nav-height);
-        left: 0; right: 0;
-        background: var(--bg-dark);
-        padding: 0 24px;
-        border-bottom: 1px solid transparent;
-        gap: 16px;
-        max-height: 0;
-        overflow: hidden;
-        visibility: hidden;
-        opacity: 0;
-        transform: translateY(-8px);
-        transition: opacity 0.18s ease, transform 0.18s ease;
-      }
-      .navbar__links.is-open {
-        max-height: 240px;
-        padding-top: 24px;
-        padding-bottom: 24px;
-        border-bottom-color: var(--border-dark);
-        visibility: visible;
-        opacity: 1;
-        transform: none;
-      }
-      .navbar__toggle { display: inline-flex; align-items: center; }
-
-      /* navLinks is position:absolute on mobile, so actions must be pinned to col 3 */
-      .navbar__actions { grid-column: 3; }
-
-      .section { padding: 72px 0; }
-      .feature { padding: 56px 0; }
-      .mid-cta { padding: 72px 0; }
-      .footer__grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 480px) {
-      .container { padding: 0 16px; }
-
-      /* --banner-height is a fixed 40px, so the text has to truncate rather than
-         wrap out of the bar. Right padding keeps it clear of the close button. */
-      .announce { font-size: 0.7rem; padding: 0 42px 0 12px; }
-      .announce a { gap: 6px; }
-      .announce__text {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .hero { padding: calc(var(--banner-height) + var(--nav-height) + 40px) 16px 40px; }
-      .hero__title { font-size: clamp(1.75rem, 6vw, 2.5rem); }
-      .hero__subtitle { font-size: 0.875rem; }
-
-      .product-feature { padding: 22px; min-height: 220px; }
-      .product-feature h3 { font-size: 1.3rem; }
-      .product-ledger__row { padding: 16px 18px; }
-
-      .section__title { font-size: clamp(1.5rem, 4vw, 2rem); }
-      .feature__content h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); }
-      .feature__media { min-height: 280px; padding: 18px; }
-      .feature__media--shot { min-height: 280px; padding: 0; }
-
-      .footer__grid { gap: 24px; }
-      .footer__col h4 { font-size: 0.6rem; }
-    }
-
-    /* ========== FOIL SHEEN ==========
-       A holo-foil card catches light in one diagonal band, not a soft blob —
-       this stands in for the ambient-orb cliche with a motif the product's
-       own subject (foil-rarity WS cards) actually owns. Hero only: repeating
-       it on every dark section is the same tell with a different shape. */
-    .hero::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        115deg,
-        rgba(140,195,81,0.16) 0px,
-        rgba(140,195,81,0.16) 1px,
-        transparent 1px,
-        transparent 46px
-      );
-      mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 15%, transparent 82%);
-      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 15%, transparent 82%);
-    }
-
-    .mid-cta::before,
-    .final-cta::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 50%;
-      transform: translateX(-50%);
-      width: 120px; height: 1px;
-      background: linear-gradient(90deg, transparent, var(--brand-green), transparent);
-    }
-
-
-    /* Stagger is no longer hand-written per section: any container carrying
-       data-reveal-stagger gets --reveal-delay assigned to its .reveal children
-       in DOM order. See the reveal block above and the observer setup below. */
-
-    /* ========== BADGE PULSE ========== */
-    @keyframes badgePulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.2); }
-      50% { box-shadow: 0 0 0 5px rgba(255,255,255,0); }
-    }
-
-    .hero {
-      min-height: 720px;
-      min-height: min(860px, calc(100svh - 48px));
-      padding: calc(var(--banner-height) + var(--nav-height) + 48px) 32px 32px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      align-items: end;
-      text-align: left;
-      isolation: isolate;
-      background: #101211;
-    }
-
-    .hero::before { content: none; }
-    .hero__scene {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      overflow: hidden;
-    }
-    .hero__rail {
-      position: absolute;
-      inset: 23% -15% 12% 32%;
-      border: 1px solid #646d68;
-      border-radius: 50%;
-      transform: translateY(var(--parallax-y, 0px)) rotate(-32deg);
-      box-shadow: inset 0 -2px 0 #c6d1ca, 0 18px 46px #0008;
-      opacity: 0.65;
-    }
-    .hero__rail--back {
-      inset: 19% -18% 17% 36%;
-      border-color: #343a36;
-      box-shadow: inset 0 1px 0 #9aa79f;
-      transform: translateY(var(--parallax-y, 0px)) rotate(-32deg) translateY(-24px);
-      opacity: 0.6;
-    }
-    .hero__art {
-      position: absolute;
-      width: 292px;
-      top: calc(var(--banner-height) + var(--nav-height) + 55px);
-      left: calc(65% - 146px);
-      margin: 0;
-      transform: translateY(var(--parallax-y, 0px)) rotate(9deg);
-      filter: drop-shadow(18px 30px 22px #0009);
-    }
-    .hero__art img {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 400 / 559;
-      object-fit: contain;
-      border-radius: 8px;
-      background: #242a26;
-    }
-    .hero__art::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 8px;
-      box-shadow: inset 1px 1px 0 #ffffff70;
-      pointer-events: none;
-    }
-    .hero__art--back {
-      width: 206px;
-      left: calc(83% - 103px);
-      top: calc(var(--banner-height) + var(--nav-height) + 140px);
-      transform: translateY(var(--parallax-y, 0px)) rotate(-12deg);
-      filter: drop-shadow(12px 24px 18px #0009);
-    }
-    .hero__copy {
-      width: 100%;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding-bottom: 82px;
-      position: relative;
-    }
-    .hero__title {
-      font-size: 6rem;
-      font-weight: 900;
-      letter-spacing: 0;
       line-height: 1.12;
-      max-width: 5em;
+      letter-spacing: -0.03em;
     }
-    .hero__subtitle {
-      margin-top: 24px;
-      max-width: 29em;
-      font-size: 1rem;
-      color: #c4cdc7;
-    }
-    .hero__subtitle strong {
-      display: block;
-      margin-bottom: 8px;
-      font-size: 1.5rem;
+    .type-headline {
+      font-size: clamp(28px, 3.8vw, 52px);
       font-weight: 500;
-      color: #f3f6f4;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
     }
-    .hero__cta { justify-content: flex-start; margin-top: 28px; }
-    .hero__subnav { justify-content: flex-start; font-family: var(--font-body); letter-spacing: 0; gap: 20px; }
-    .hero__caption {
-      position: absolute;
-      right: 32px;
-      bottom: 102px;
-      font-size: 0.75rem;
-      color: #bbc6bf;
-      text-align: right;
+    .type-sub {
+      font-size: clamp(17px, 1.6vw, 22px);
+      line-height: 1.45;
+      color: var(--muted);
+      text-wrap: balance;
     }
-    .hero__caption span { display: block; font-family: var(--font-mono); font-size: 0.65rem; margin-top: 4px; }
-    .hero__foot {
+    .type-fine {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--dim);
+    }
+    .type-label {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    @media (min-width: 1200px) { .type-fine { font-size: 16px; } }
+    .type-statement + .type-sub,
+    .type-headline + .type-sub { margin-top: 18px; }
+
+    .pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      font-weight: 500;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color .2s, color .2s;
+    }
+    .pill--lav {
+      height: 34px;
+      padding: 0 16px;
+      font-size: 14px;
+      background: var(--lav);
+      color: var(--ink);
+    }
+    .pill--lav::before { content: ""; position: absolute; inset: -5px -2px; }
+    .pill--store {
+      height: 48px;
+      padding: 0 22px;
+      font-size: 16px;
+      background: #fff;
+      color: var(--ink);
+    }
+    @media (min-width: 768px) {
+      .pill--store { height: 52px; padding: 0 26px; font-size: 17px; }
+    }
+    @media (hover: hover) {
+      .pill--lav:hover { background: #cbc9f0; }
+      .pill--store:hover { background: var(--paper); }
+    }
+    .stores {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10,10,9,.72);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 16px;
+      min-height: var(--nav-h);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      margin-right: auto;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .nav-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .nav-links {
+      order: 3;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 20px;
+      padding-bottom: 8px;
+    }
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 14px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      margin-right: -10px;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: 0;
+      color: #fff;
+      cursor: pointer;
+    }
+    .nav-toggle svg { width: 20px; height: 20px; }
+    .nav-toggle .i-close,
+    .nav[data-open] .nav-toggle .i-open { display: none; }
+    .nav[data-open] .nav-toggle .i-close { display: block; }
+    @media (max-width: 819px) {
+      html.js .nav-toggle { display: inline-flex; order: 2; }
+      html.js .nav-links { display: none; flex-direction: column; padding-bottom: 16px; }
+      html.js .nav[data-open] .nav-links { display: flex; padding-top: 6px; }
+      html.js .nav-links a {
+        min-height: 52px;
+        font-size: 21px;
+        letter-spacing: -0.02em;
+        color: #fff;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+    @media (min-width: 820px) {
+      .nav-links { order: 0; width: auto; padding: 0; gap: 0 28px; margin-right: 12px; }
+    }
+
+    .sec, .opener, #start, #tools, #main { scroll-margin-top: calc(var(--nav-h) + 12px); }
+    .sec { padding-block: var(--sec) 0; text-align: center; }
+    main > .sec:last-child { padding-bottom: var(--sec); }
+    .opener {
+      position: relative;
+      overflow-x: clip;
+      padding-top: clamp(48px, 7vw, 96px);
+      text-align: center;
+    }
+    .opener h1 { max-width: 14em; margin-inline: auto; }
+    .opener h1 span { display: inline; }
+    @media (max-width: 639px) {
+      .opener h1 span { display: block; }
+    }
+    .opener .type-sub { max-width: 28em; margin-inline: auto; }
+
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: clamp(48px, 6vw, 88px);
+    }
+    .stage figcaption { margin-top: 22px; text-align: center; }
+    .stage--hero::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: min(1100px, 180vw);
+      height: 110%;
+      transform: translateX(-50%);
+      background: radial-gradient(42% 46% at 50% 46%, rgba(185,182,233,.13), rgba(185,182,233,0) 70%);
+      pointer-events: none;
+    }
+    .crop {
+      position: relative;
+      width: calc(390px * var(--z));
+      height: calc(844px * var(--z) * var(--crop, 1));
+      overflow: hidden;
+      flex: none;
+      -webkit-mask-image: linear-gradient(#000 62%, transparent);
+      mask-image: linear-gradient(#000 62%, transparent);
+    }
+    .stage--hero .crop {
+      -webkit-mask-image: linear-gradient(#000 82%, transparent);
+      mask-image: linear-gradient(#000 82%, transparent);
+    }
+    .crop > .phone { zoom: var(--z); }
+
+    .words { display: flex; flex-direction: column; align-items: center; }
+    .words > span { display: block; }
+    .words + .type-sub { margin-top: 28px; }
+
+    .facts {
+      display: grid;
+      gap: 18px;
+      max-width: 880px;
+      margin: clamp(36px, 5vw, 56px) auto 0;
+      text-align: center;
+    }
+    .facts h3 {
+      font-size: clamp(20px, 2vw, 26px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--muted);
+    }
+
+    .reel {
+      display: flex;
+      gap: 24px;
+      margin-top: clamp(40px, 6vw, 72px);
+      padding: 0 var(--gut) 8px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gut);
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+    .reel::-webkit-scrollbar { display: none; }
+    .reel figure {
+      flex: none;
+      scroll-snap-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .reel figcaption {
+      margin-top: 18px;
+      font-size: clamp(17px, 1.6vw, 22px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    @media (min-width: 1100px) {
+      .reel { justify-content: center; gap: 48px; overflow: visible; }
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0 32px;
+      margin-top: 12px;
+    }
+    .links a {
+      display: inline-block;
+      padding-block: 10px;
+      min-height: 44px;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+      line-height: 1.3;
+    }
+    .links a::after {
+      content: "\203A";
+      margin-left: 6px;
+      color: var(--muted);
+      font-size: 1.15em;
+    }
+    @media (hover: hover) {
+      .links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    }
+    @media (max-width: 639px) {
+      .links { flex-direction: column; align-items: center; }
+    }
+    .sec--quiet { padding-top: calc(var(--sec) * .75); }
+
+    .footer {
+      border-top: 1px solid var(--line);
+      padding-block: 36px 44px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--dim);
+    }
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
-      width: 100%;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding-top: 20px;
-      border-top: 1px solid #555e57;
-      font-size: 0.75rem;
-      color: #bbc6bf;
+      gap: 8px 16px;
     }
-    .hero__foot a { color: #eff5f1; text-decoration: none; display: flex; align-items: center; gap: 12px; }
-    .hero__foot a .ico { transform: rotate(90deg); }
-    .hero .btn--primary { background: #b3ec7b; color: #15220d; padding: 14px 24px; border-radius: 4px; font-size: 0.9rem; }
-    .hero .btn--primary .ico { margin-left: 28px; }
-    @media (min-width: 1600px) {
-      .hero__art { width: 336px; left: calc(64% - 168px); }
-      .hero__art--back { width: 230px; left: calc(78% - 115px); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 0 22px; }
+    .footer-top + .footer-links { margin-top: 10px; }
+    .footer a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      text-decoration: none;
     }
-    @media (max-width: 1000px) {
-      .hero__title { font-size: 4.5rem; }
-      .hero__art { width: 250px; left: calc(68% - 125px); }
-      .hero__art--back { width: 176px; left: calc(87% - 88px); }
-      .hero__caption { bottom: 110px; }
+    .footer a:hover { color: #fff; }
+    .footer .disclaimer {
+      max-width: 60em;
+      margin-top: 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      line-height: 1.55;
     }
-    @media (max-width: 700px) {
-      .hero {
-        min-height: 740px;
-        padding: calc(var(--banner-height) + var(--nav-height) + 302px) 20px 24px;
-      }
-      .hero__art { width: 190px; left: calc(50% - 95px); top: calc(var(--banner-height) + var(--nav-height) + 20px); transform: translateY(var(--parallax-y, 0px)) rotate(7deg); }
-      .hero__art--back { display: none; }
-      .hero__rail { inset: 20% -30% 57% -20%; transform: translateY(var(--parallax-y, 0px)) rotate(-24deg); }
-      .hero__rail--back { transform: translateY(var(--parallax-y, 0px)) rotate(-24deg) translateY(-18px); }
-      .hero__copy { padding-bottom: 26px; }
-      .hero__title { font-size: 3.5rem; }
-      .hero__subtitle { margin-top: 14px; font-size: 0.85rem; }
-      .hero__subtitle strong { font-size: 1.125rem; margin-bottom: 6px; }
-      .hero__cta { margin-top: 20px; }
-      .hero__subnav { margin-top: 14px; }
-      .hero__caption { display: none; }
-      .hero__foot { font-size: 0.65rem; gap: 8px; padding-top: 16px; }
-    }
-    @media (max-width: 380px) {
-      .hero { padding-top: calc(var(--banner-height) + var(--nav-height) + 254px); min-height: 690px; }
-      .hero__art { width: 160px; left: calc(50% - 80px); }
-      .hero__title { font-size: 3rem; }
-      .hero__foot > span { max-width: 15em; }
-    }
-    *, *::before, *::after { letter-spacing: 0; }
-    [hidden] { display: none !important; }
-    html { scrollbar-color: #707b73 #141815; }
-    ::selection { background: #b3ec7b; color: #15220d; }
-    a { text-underline-offset: 5px; }
-    h1, h2, h3 { text-wrap: balance; }
-    .container { max-width: 1280px; }
-    .navbar { background: #101211ed; backdrop-filter: none; }
-    .navbar__logo { white-space: nowrap; letter-spacing: 0; }
-    .navbar__logo-icon { background: var(--brand-green); border-radius: 0; font-family: var(--font-body); }
-    .navbar__toggle, .announce__close { min-width: 44px; min-height: 40px; justify-content: center; }
-    .announce__badge { animation: none; }
-    .btn { border-radius: 4px; letter-spacing: 0; text-transform: none; }
-    .btn--primary::after { content: none; }
-    .section__title { font-size: 2.75rem; font-weight: 700; letter-spacing: 0; }
-    #products { padding: 38px 0 48px; background: #e8eee9; }
-    #products .section__header { text-align: left; margin-bottom: 28px; }
-    #products .section__title { font-size: 1.25rem; }
-    #products .section__subtitle { display: none; }
-    .products { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 0; }
-    .product-ledger { display: contents; }
-    .product-feature, .product-ledger__row {
-      min-height: 128px;
-      padding: 8px 22px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
-      border: none;
-      border-right: 1px solid #bac5bc;
-      border-radius: 0;
-      background: none;
-      color: #172019;
-      overflow: visible;
-      transition: background 0.2s;
-    }
-    .product-feature { padding-left: 0; }
-    .product-feature::before, .product-feature__tag, .product-ledger__tag { display: none; }
-    .product-feature:hover { transform: none; }
-    .product-feature h3, .product-ledger__title { font-family: var(--font-body); font-size: 1rem; font-weight: 700; line-height: 1.5; margin: 0; letter-spacing: 0; }
-    .product-feature p, .product-ledger__desc { color: #48564c; font-size: 0.8rem; line-height: 1.7; white-space: normal; max-width: none; }
-    .product-ledger__desc { margin-top: 8px; }
-    .product-feature__cta { padding-top: 0; margin-top: auto; color: #172019; font-size: 0.7rem; letter-spacing: 0; }
-    .product-ledger__arrow { margin-top: auto; color: #172019; }
-    .product-ledger__row:last-child { border: none; }
-    .product-ledger__row:hover, .product-ledger__row:focus-visible { background: #dbe5dd; }
-    .product-ledger__row:hover .product-ledger__body, .product-ledger__row:focus-visible .product-ledger__body { transform: none; }
-    #features { background: #101211; color: #f0f4f1; padding: 88px 0; }
-    .feature { min-width: 0; padding: 0; border: none; gap: 32px; }
-    .feature--spotlight { grid-template-columns: minmax(0,1fr); }
-    .feature--spotlight .feature__content { display: grid; grid-template-columns: 1fr 1fr; column-gap: 80px; align-items: start; }
-    .feature__content h2 { font-size: 2.75rem; font-weight: 700; line-height: 1.3; letter-spacing: 0; }
-    .feature--spotlight h2 { grid-row: span 2; }
-    .feature__content p { color: #bbc6bf; margin-bottom: 16px; }
-    .feature__link { color: inherit; font-family: var(--font-body); font-size: 0.85rem; letter-spacing: 0; }
-    .feature__visual { content-visibility: visible; min-width: 0; }
-    .feature__media--shot { min-height: 0; border-radius: 8px; padding: 0; display: block; border-color: #47534b; box-shadow: 0 24px 60px #0005; }
-    .feature__media--shot::before { content: none; }
-    .feature__caption { margin-top: 12px; color: #b8c3bb; font-size: 0.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
-    .feature__caption a { color: #e4eee7; padding: 10px 0; }
 
-    /* ========== TRENDS INTERFACE DRAWING ==========
-       The 685 KB screenshot this replaced went blurry the moment it was scaled,
-       and its labels were pixels rather than text. The interface is drawn in
-       markup instead: every length is a multiple of one unit, so the whole
-       frame scales with its container and the type stays crisp.
-       1u = 1px of the app at a 1512px-wide window. */
-    .shot {
-      container-type: inline-size;
-      --u: calc(100cqw / 1512);
+    html.js .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .8s cubic-bezier(.2,.7,.2,1) var(--d, 0s), transform .8s cubic-bezier(.2,.7,.2,1) var(--d, 0s);
+    }
+    html.js .reveal.is-in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      html.js .reveal { opacity: 1; transform: none; }
+    }
+
+    /* Device mock: 卡片雲 screens, not a copy of another app. */
+    .phone {
       position: relative;
-      aspect-ratio: 1512 / 864;
+      width: 390px;
+      height: 844px;
+      border-radius: 54px;
+      flex: none;
+      background: linear-gradient(135deg, #26272b, #111215 45%, #1b1c1f);
+      box-shadow: 0 0 0 2px #3c3e44 inset, 0 0 0 1px #000, 0 50px 120px rgba(0,0,0,.7);
+      color: #fff;
+      text-align: left;
+      letter-spacing: 0;
+    }
+    .phone * { box-sizing: border-box; }
+    .screen {
+      position: absolute;
+      inset: 10px;
+      border-radius: 44px;
+      background: #0c0d10;
       overflow: hidden;
-      background: #0a0a0a;
-      color: #f2f2f2;
-      font-family: var(--font-display);
-      line-height: 1.2;
     }
-
-    .shot__bar {
-      display: flex;
-      align-items: center;
-      height: calc(88 * var(--u));
-      padding: 0 calc(48 * var(--u)) 0 calc(27 * var(--u));
-      background: #171717;
-      box-shadow: 0 1px 0 #242424;
+    .island {
+      position: absolute;
+      left: 50%;
+      top: 12px;
+      width: 108px;
+      height: 30px;
+      margin-left: -54px;
+      border-radius: 20px;
+      background: #000;
+      z-index: 5;
     }
-
-    .shot__menu {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: calc(6 * var(--u));
-      width: calc(58 * var(--u));
-      height: calc(58 * var(--u));
-      padding: 0 calc(16 * var(--u));
-      border-radius: calc(16 * var(--u));
-      background: #2b2b2b;
+    .app { position: absolute; inset: 0; padding-top: 52px; overflow: hidden; }
+    .card-hero {
+      position: relative;
+      height: 368px;
+      overflow: hidden;
     }
-
-    .shot__menu i {
-      height: calc(2.5 * var(--u));
-      background: #ededed;
+    .card-hero__bg {
+      position: absolute;
+      inset: -20%;
+      background: center/cover no-repeat;
+      filter: blur(28px) saturate(1.1);
+      transform: scale(1.15);
     }
-
-    .shot__title {
-      margin-left: calc(15 * var(--u));
-      font-size: calc(26 * var(--u));
-      font-weight: 500;
+    .card-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(transparent 48%, #0c0d10 100%);
     }
-
-    .shot__tag {
-      margin-left: calc(9 * var(--u));
-      padding: calc(5 * var(--u)) calc(9 * var(--u));
-      border-radius: calc(7 * var(--u));
-      background: #2f2f2f;
-      color: #cfcfcf;
-      font-family: var(--font-mono);
-      font-size: calc(13 * var(--u));
-    }
-
-    .shot__theme {
-      display: grid;
-      place-items: center;
-      margin-left: auto;
-      width: calc(60 * var(--u));
-      height: calc(60 * var(--u));
-      border-radius: 50%;
-      background: #342a10;
-      color: #e0b338;
-      font-size: calc(28 * var(--u));
-    }
-
-    .shot__body {
-      display: grid;
-      grid-template-columns: calc(585 * var(--u)) calc(612 * var(--u));
-      column-gap: calc(91 * var(--u));
-      padding: calc(36 * var(--u)) calc(119 * var(--u)) 0 calc(105 * var(--u));
-    }
-
-    .shot__phead {
-      display: flex;
-      align-items: center;
-      gap: calc(22 * var(--u));
-      font-size: calc(26 * var(--u));
-    }
-
-    .shot__phead .ico { font-size: calc(26 * var(--u)); color: #cfcfcf; }
-    .shot__phead em { font-style: normal; font-size: calc(15 * var(--u)); color: #b0b0b0; }
-    .shot__phead b { font-weight: 400; font-size: calc(13 * var(--u)); color: #b0b0b0; margin-left: calc(9 * var(--u)); }
-
-    .shot__collapse {
-      margin-left: auto;
-      width: calc(16 * var(--u));
-      height: calc(2 * var(--u));
-      background: #8a8a8a;
-    }
-
-    .shot__card {
-      width: calc(427 * var(--u));
-      margin: calc(58 * var(--u)) auto 0;
-    }
-
-    .shot__card img {
-      display: block;
-      width: 100%;
+    .card-hero img {
+      position: relative;
+      z-index: 1;
+      width: 198px;
       height: auto;
-      border-radius: calc(6 * var(--u));
-      box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) #000000a6;
+      margin: 52px auto 0;
+      box-shadow: 0 18px 36px rgba(0,0,0,.45);
     }
-
-    .shot__stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: calc(25 * var(--u));
-      margin-top: calc(16 * var(--u));
-    }
-
-    .shot__stat {
-      display: flex;
-      align-items: center;
-      gap: calc(24 * var(--u));
-      height: calc(98 * var(--u));
-      padding: 0 calc(24 * var(--u));
-      border: 1px solid #212121;
-      border-radius: calc(14 * var(--u));
-      background: #131313;
-    }
-
-    .shot__stat-mark {
-      width: calc(26 * var(--u));
-      text-align: center;
-      font-size: calc(24 * var(--u));
-      color: #4d4d4d;
-    }
-
-    .shot__stat-label { display: block; font-size: calc(15 * var(--u)); color: #9b9b9b; }
-
-    .shot__stat-value {
-      display: block;
-      margin-top: calc(8 * var(--u));
-      font-size: calc(30 * var(--u));
+    .card-meta { padding: 8px 18px 0; }
+    .kicker {
+      color: var(--lav);
+      font-size: 11px;
       font-weight: 700;
-      font-variant-numeric: tabular-nums;
+      letter-spacing: .04em;
     }
-
-    /* A flat week is a fact, not a failure: it reads muted rather than red or
-       green. Swap in #86d29b / #e28b8b if the example numbers ever move. */
-    .shot__stat-value--flat { color: #98a1ad; }
-
-    .shot__note {
-      margin: calc(22 * var(--u)) 0 0;
-      font-size: calc(14 * var(--u));
-      color: #8a8a8a;
+    .card-name { margin-top: 4px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .card-sub { margin-top: 2px; font-size: 13px; color: var(--muted); }
+    .price-block { padding: 22px 18px 0; }
+    .price-label { font-size: 12px; color: var(--muted); }
+    .price-figure { margin-top: 4px; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .change { margin-top: 4px; font-size: 13px; font-weight: 500; }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    .chart { display: block; width: 100%; height: 120px; margin-top: 14px; }
+    .periods {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 18px 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
     }
-
-    .shot__phead--chart { margin-top: calc(60 * var(--u)); }
-
-    .shot__legend {
+    .periods .is-on {
+      background: rgba(185,182,233,.16);
+      color: var(--lav);
+      border-radius: 999px;
+      padding: 5px 10px;
+    }
+    .list { padding: 18px 14px 0; }
+    .list-title { padding: 8px 6px 12px; font-size: 18px; font-weight: 700; }
+    .row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: calc(9 * var(--u));
-      margin-top: calc(34 * var(--u));
-      font-size: calc(15 * var(--u));
-      color: #dcdcdc;
+      gap: 10px;
+      margin-bottom: 8px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #14161b;
     }
-
-    .shot__dot {
-      width: calc(12 * var(--u));
-      height: calc(12 * var(--u));
-      border-radius: 50%;
-      background: #7ea6e8;
-    }
-
-    .shot__plot {
+    .row img { width: 42px; height: 58px; object-fit: cover; border-radius: 4px; }
+    .row-text { flex: 1; min-width: 0; }
+    .row-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-set { margin-top: 2px; font-size: 11px; color: var(--muted); }
+    .row-price { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .search-bar {
+      margin: 16px 14px 0;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
       display: flex;
-      gap: calc(7 * var(--u));
-      margin-top: calc(18 * var(--u));
-      height: calc(183 * var(--u));
+      align-items: center;
+      padding: 0 14px;
+      color: var(--muted);
+      font-size: 13px;
     }
-
-    .shot__yaxis {
-      position: relative;
-      width: calc(52 * var(--u));
-      height: 100%;
-      font-size: calc(15 * var(--u));
-      color: #9b9b9b;
-      font-variant-numeric: tabular-nums;
+    .deck-total {
+      margin: 16px 14px 0;
+      padding: 16px;
+      border-radius: 14px;
+      background: #14161b;
+      border: 1px solid var(--line);
     }
-
-    .shot__yaxis span {
-      position: absolute;
-      right: 0;
-      top: calc(var(--y) * 1%);
-      transform: translateY(-50%);
-    }
-
-    /* The line is drawn stepped, as a quote series moves: a price holds until
-       the next listing changes it, so joining the points would invent motion. */
-    .shot__grid { flex: 1; overflow: visible; }
-    .shot__grid line { stroke: #242424; stroke-width: 1.5; }
-    .shot__grid path { fill: none; stroke: #7ea6e8; stroke-width: 5; }
-
-    .shot__xaxis {
-      position: relative;
-      height: calc(48 * var(--u));
-      margin: calc(12 * var(--u)) 0 0 calc(59 * var(--u));
-      font-size: calc(14 * var(--u));
-      color: #9b9b9b;
-    }
-
-    .shot__xaxis span {
-      position: absolute;
-      top: 0;
-      right: calc((100 - var(--x)) * 1%);
-      transform-origin: 100% 0;
-      transform: rotate(-45deg);
-      white-space: nowrap;
-    }
-
-    .shot__fab {
-      position: absolute;
-      right: calc(69 * var(--u));
+    .grid3 {
       display: grid;
-      place-items: center;
-      width: calc(72 * var(--u));
-      height: calc(72 * var(--u));
-      border-radius: 50%;
-      font-size: calc(30 * var(--u));
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 14px;
     }
-
-    .shot__fab--download { top: calc(596 * var(--u)); background: #33290f; color: #d7ab35; }
-    .shot__fab--top { top: calc(685 * var(--u)); background: #4a3a12; color: #f0cd63; }
-
-    /* Tier two: the card panel would shrink the numbers past reading size, so
-       the frame keeps the half a visitor came for and drops the rest. */
-    @media (max-width: 1024px) {
-      .shot { --u: calc(100cqw / 836); aspect-ratio: 836 / 850; }
-      .shot__body { grid-template-columns: minmax(0, 1fr); }
-      .shot__col--card, .shot__fab { display: none; }
+    .gtile {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 6px;
+      background: #14161b;
     }
-
-    /* Tier three: at phone width the page itself is a different layout — one
-       column of panels, a 2-up stat grid, its own type scale — so the drawing
-       switches to that layout rather than scaling the desktop one down.
-       Sizes measured off ws-cards.cloud/line_test_v101.html at 390px. */
-    @media (max-width: 600px) {
-      /* Tall enough that the opening offset shows both data panels whole,
-         with the card panel left peeking above as the cue to scroll up. */
-      .shot { --u: calc(100cqw / 390); aspect-ratio: 390 / 520; }
-      .shot__bar {
-        height: calc(60 * var(--u));
-        padding: 0 calc(18 * var(--u)) 0 calc(19 * var(--u));
-        border-radius: 0 0 calc(20 * var(--u)) calc(20 * var(--u));
-      }
-      .shot__menu {
-        width: calc(38 * var(--u));
-        height: calc(38 * var(--u));
-        padding: 0 calc(10 * var(--u));
-        border-radius: calc(12 * var(--u));
-        gap: calc(4 * var(--u));
-      }
-      .shot__menu i { height: calc(2 * var(--u)); }
-      .shot__title { margin-left: calc(8 * var(--u)); font-size: calc(16 * var(--u)); font-weight: 600; }
-      .shot__tag {
-        margin-left: calc(8 * var(--u));
-        padding: calc(2 * var(--u)) calc(7 * var(--u));
-        border-radius: calc(5 * var(--u));
-        font-size: calc(10 * var(--u));
-      }
-      .shot__theme { width: calc(34 * var(--u)); height: calc(34 * var(--u)); font-size: calc(18 * var(--u)); }
-
-      /* The frame becomes a real scrollport here: the bar holds still and the
-         panels travel under it. The stack starts at 卡面預覽 — the panels the
-         page puts above that (search, filters) are not part of this story. */
-      .shot { display: flex; flex-direction: column; }
-      .shot__bar { flex: none; }
-      .shot__body {
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
-        row-gap: calc(20 * var(--u));
-        padding: calc(18 * var(--u)) calc(24 * var(--u));
-        scrollbar-width: none;
-        outline: none;
-      }
-      /* A visible scrollbar would break the illusion; the panel clipped at the
-         frame edge is the affordance, and it is a truer one. */
-      .shot__body::-webkit-scrollbar { display: none; }
-
-      .shot__col--card { display: block; }
-      .shot__panel--card { padding: calc(16 * var(--u)); }
-      .shot__card { width: calc(285 * var(--u)); margin: calc(12 * var(--u)) auto 0; }
-      .shot__card img { border-radius: calc(4 * var(--u)); box-shadow: none; }
-
-      .shot__panel { border: 1px solid #212121; border-radius: calc(16 * var(--u)); background: #131313; }
-      .shot__panel + .shot__panel { margin-top: calc(20 * var(--u)); }
-      .shot__panel--stats { padding: calc(16 * var(--u)); }
-      .shot__panel--chart { padding: calc(12 * var(--u)); }
-
-      .shot__stats { gap: calc(8 * var(--u)); margin-top: 0; }
-      .shot__stat {
-        height: calc(68 * var(--u));
-        gap: calc(10 * var(--u));
-        padding: calc(12 * var(--u));
-        border-width: calc(2 * var(--u));
-        border-radius: calc(12 * var(--u));
-        background: #1a1a1a;
-      }
-      .shot__stat-mark { width: calc(16 * var(--u)); font-size: calc(15 * var(--u)); }
-      .shot__stat-label { font-size: calc(10.4 * var(--u)); font-weight: 600; }
-      .shot__stat-value { margin-top: calc(3 * var(--u)); font-size: calc(16.8 * var(--u)); font-weight: 800; }
-      .shot__note { margin-top: calc(8 * var(--u)); font-size: calc(11.5 * var(--u)); }
-
-      .shot__phead { gap: calc(10 * var(--u)); font-size: calc(20 * var(--u)); }
-      .shot__phead .ico { font-size: calc(20 * var(--u)); }
-      .shot__phead em { font-size: calc(12 * var(--u)); }
-      .shot__phead b { font-size: calc(11 * var(--u)); margin-left: calc(6 * var(--u)); }
-      .shot__phead--chart { margin-top: 0; }
-      .shot__collapse { width: calc(12 * var(--u)); }
-
-      .shot__legend { gap: calc(6 * var(--u)); margin-top: calc(12 * var(--u)); font-size: calc(12 * var(--u)); }
-      .shot__dot { width: calc(8 * var(--u)); height: calc(8 * var(--u)); }
-      .shot__plot { gap: calc(3 * var(--u)); margin-top: calc(10 * var(--u)); height: calc(77 * var(--u)); }
-      .shot__yaxis { width: calc(30 * var(--u)); font-size: calc(11 * var(--u)); }
-      /* The viewBox is squeezed harder here, so the stroke needs a bigger
-         number to land at the same apparent weight. */
-      .shot__grid path { stroke-width: 6; }
-      .shot__xaxis {
-        height: calc(28 * var(--u));
-        margin: calc(6 * var(--u)) 0 0 calc(33 * var(--u));
-        font-size: calc(10 * var(--u));
-      }
-      /* Four gridlines instead of seven: the short plot cannot carry the
-         in-between labels without them touching. */
-      .shot--minor { display: none; }
-    }
-
-    .discovery { padding: 96px 0; background: #edf1ee; color: #142019; }
-    .discovery__heading { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 48px; }
-    .discovery__heading p { max-width: 28em; font-size: 0.95rem; color: #49584e; }
-    .discovery__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
-    .discovery__item { min-width: 0; border-top: 1px solid #aab8ae; padding-top: 28px; }
-    .discovery__item h3 { font-size: 1.5rem; margin-bottom: 14px; }
-    .discovery__item p { color: #49584e; font-size: 0.95rem; line-height: 1.8; max-width: 36em; margin-bottom: 24px; }
-    .discovery__item .feature__link { padding: 10px 0; }
-    .discovery__art { display: flex; align-items: center; gap: 28px; margin-top: 24px; padding-top: 24px; border-top: 1px solid #c5d0c8; }
-    .discovery__art img { width: 100px; height: auto; border-radius: 4px; }
-    .discovery__art img { transform: translateY(var(--discovery-parallax-y, 0px)); }
-    .discovery__art strong { display: block; font-size: 0.85rem; }
-    .discovery__art span { display: block; font-family: var(--font-mono); font-size: 0.7rem; margin-top: 8px; }
-    .tool-pair { padding: 60px 0; background: #cfddcd; color: #142019; }
-    .tool-pair .container { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
-    .tool-pair h2 { font-size: 1.5rem; }
-    .tool-pair p { margin: 12px 0 18px; color: #3e5143; font-size: 0.9rem; max-width: 34em; }
-    .pricing { padding: 80px 0; background: #edf1ee; color: #142019; }
-    .pricing .section__title { font-size: 2.75rem; font-weight: 700; letter-spacing: 0; }
-    .pricing .section__subtitle { color: #49584e; }
-    .pricing__grid { gap: 28px; }
-    .pricing__plan {
-      border-radius: 8px;
-      border-color: #aab8ae;
-      padding: 32px 28px;
-    }
-    .pricing__plan--free { background: #f7faf7; }
-    .pricing__plan--sponsor { background: transparent; border-color: #8fa094; }
-    .pricing__label { color: #5a6b5f; text-transform: none; letter-spacing: 0; font-size: 0.85rem; }
-    .pricing__price { letter-spacing: 0; }
-    .pricing__price span,
-    .pricing__text { color: #3e5143; }
-    .pricing__plan--free .btn--primary { background: #b3ec7b; color: #15220d; }
-    .btn--secondary { border-color: #8fa094; color: #142019; }
-    .btn--secondary:hover { background: #f7faf7; border-color: #142019; }
-    .setup { gap: 48px; grid-template-columns: 1fr 1fr; }
-    .setup__title { font-size: 2rem; font-weight: 700; letter-spacing: 0; }
-    .code-block { border-radius: 8px; }
-    .code-block__header { padding: 18px 20px; }
-    .code-block__label { font-family: var(--font-body); letter-spacing: 0; font-size: 0.85rem; }
-    .code-block__copy { min-width: 108px; min-height: 44px; justify-content: center; font-family: var(--font-body); }
-    .code-block__body { padding: 24px 20px; font-size: 1rem; }
-    .code-block__body a { font-family: var(--font-body); font-size: 0.85rem; }
-    .final-cta { padding: 80px 0; text-align: left; }
-    .final-cta__box { max-width: none; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
-    .final-cta__title { font-size: 3rem; font-weight: 700; letter-spacing: 0; }
-    .final-cta__text { max-width: 32em; }
-    .final-cta__buttons { margin: 0; flex-shrink: 0; }
-    .final-cta .btn { background: #b3ec7b; color: #15220d; padding: 16px 24px; }
-    .final-cta::before { content: none; }
-    .footer { padding-top: 48px; }
-    .footer__col h4 { font-family: var(--font-body); font-size: 0.8rem; letter-spacing: 0; }
-    .footer__bottom { letter-spacing: 0; }
-    .footer__signature { font-family: var(--font-body); }
-    .hero__art::after {
-      background: linear-gradient(115deg, transparent 35%, #c9ffff38 46%, #ffffff70 49%, transparent 56%);
-      background-size: 300% 100%;
-      background-position: var(--light-position, 100%) 0;
-      animation: foilArrival 1100ms ease-out both;
-    }
-    .hero.is-interactive .hero__art::after { animation: none; }
-    #features :focus-visible { outline-color: #ffffff; }
-    @keyframes foilArrival { from { background-position: 0% 0; } to { background-position: 100% 0; } }
-    @media (prefers-reduced-motion: reduce) { .hero__art::after { animation: none; background: none; } }
-    @media (max-width: 900px) {
-      .products { grid-template-columns: repeat(2,minmax(0,1fr)); }
-      .product-feature { grid-column: 1 / -1; min-height: 100px; border-right: none; border-bottom: 1px solid #bac5bc; padding: 0 0 20px; margin-bottom: 20px; }
-      .product-feature p { max-width: none; }
-      .product-ledger__row { padding: 16px; border-bottom: 1px solid #bac5bc; }
-      .product-ledger__row:nth-child(even) { border-right: 0; }
-      .feature--spotlight .feature__content { grid-template-columns: 1fr; gap: 0; }
-      .feature--spotlight h2 { grid-row: auto; }
-      .discovery__heading { align-items: start; flex-direction: column; gap: 20px; }
-      .discovery__grid, .tool-pair .container, .pricing__grid { gap: 32px; }
-      .final-cta__box { align-items: flex-start; flex-direction: column; }
-      .setup { grid-template-columns: 1fr; gap: 28px; }
-    }
-    @media (max-width: 600px) {
-      #products { padding: 28px 0; }
-      #features, .discovery, .pricing { padding: 56px 0; }
-      .section__title, .feature__content h2 { font-size: 2rem; }
-      .discovery__grid, .tool-pair .container, .pricing__grid { grid-template-columns: 1fr; gap: 36px; }
-      .discovery__heading { margin-bottom: 32px; }
-      .feature__media--shot { min-height: 0; }
-      .tool-pair { padding: 40px 0; }
-      .pricing .section__header { margin-bottom: 32px; }
-      .final-cta__title { font-size: 2.25rem; }
-      .final-cta { padding: 56px 0; }
-      .product-ledger__row { min-height: 144px; padding: 16px 12px; }
-      .hero__foot { flex-wrap: wrap; }
-    }
-    @media (max-width: 768px) {
-      .navbar:not(.is-enhanced) { height: auto; }
-      .navbar:not(.is-enhanced) .navbar__inner { padding-top: 12px; }
-      .navbar:not(.is-enhanced) .navbar__links {
-        position: static;
-        grid-column: 1 / -1;
-        grid-row: 2;
-        flex-direction: row;
-        justify-content: space-between;
-        padding: 12px 0;
-        max-height: none;
-        visibility: visible;
-        opacity: 1;
-        transform: none;
-        background: none;
-      }
-    }
+    .gtile img { width: 100%; height: auto; border-radius: 4px; }
+    .gtile span { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <!-- THESIS: Real WS card artwork in a black-chrome exhibition, not a SaaS template.
-       OWN-WORLD: charcoal, cold silver, brand green; upright CJK type and open bands.
-       STORY: encounter a collectible, inspect real price-history evidence, start searching.
-       FIRST VIEWPORT: full-bleed card scene, protected title/action area; single card on phones.
-       FORM: user-pinned black chrome and spotlight, code-led; no random concept selection.
-       FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance. -->
+  <a class="skip" href="#main">跳到主要內容</a>
 
-  <svg class="ico-sprite" aria-hidden="true" focusable="false">
-    <defs>
-      <symbol id="i-arrow-right" viewBox="0 0 24 24">
-        <path d="M4 12h15M13 5l7 7-7 7"/>
-      </symbol>
-      <symbol id="i-copy" viewBox="0 0 24 24">
-        <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>
-      </symbol>
-      <symbol id="i-check" viewBox="0 0 24 24">
-        <path d="M4 12.5l5 5L20 6.5"/>
-      </symbol>
-      <symbol id="i-menu" viewBox="0 0 24 24">
-        <path d="M4 7h16M4 12h16M4 17h16"/>
-      </symbol>
-      <symbol id="i-close" viewBox="0 0 24 24">
-        <path d="M6 6l12 12M18 6L6 18"/>
-      </symbol>
-      <!-- The five below are only used by the trends interface drawing. -->
-      <symbol id="i-image" viewBox="0 0 24 24">
-        <rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.6" cy="10" r="1.6"/><path d="M20.4 16.2l-4.9-4.9-8 8"/>
-      </symbol>
-      <symbol id="i-trend" viewBox="0 0 24 24">
-        <path d="M4 4v16h16"/><path d="M7.5 15.5l3.5-4.5 3 2 4.5-6"/>
-      </symbol>
-      <symbol id="i-sun" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M5.2 18.8l1.6-1.6M17.2 6.8l1.6-1.6"/>
-      </symbol>
-      <symbol id="i-download" viewBox="0 0 24 24">
-        <path d="M12 4v9.5M8.2 10.2L12 14l3.8-3.8M5 19h14"/>
-      </symbol>
-      <symbol id="i-chevron-up" viewBox="0 0 24 24">
-        <path d="M6 14.5l6-6 6 6"/>
-      </symbol>
-    </defs>
-  </svg>
-
-  <a class="skip-link" href="#main">跳到主要內容</a>
-
-  <div class="announce" id="announce">
-    <a href="deckPrice.html">
-      <span class="announce__badge">NEW</span>
-      <span class="announce__text">牌組總額計算機上線，立即體驗</span>
-      <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
-    </a>
-    <button class="announce__close" id="announceClose" type="button" aria-label="關閉公告" hidden>
-      <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
-    </button>
-  </div>
-
-  <nav class="navbar" id="navbar">
-    <div class="navbar__inner">
-      <a href="index.html" class="navbar__logo">
-        <div class="navbar__logo-icon" aria-hidden="true">卡</div>
-        <span>卡片雲</span>
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a class="nav-logo" href="index.html">
+        <span class="nav-mark" aria-hidden="true">卡</span>
+        卡片雲
       </a>
-      <ul class="navbar__links" id="navLinks">
-        <li><a href="#products">功能</a></li>
-        <li><a href="#features">展示</a></li>
-        <li><a href="#cta">開始使用</a></li>
-      </ul>
-      <div class="navbar__actions">
-        <button class="navbar__toggle" id="navToggle" type="button" aria-label="選單" hidden
-                aria-controls="navLinks" aria-expanded="false"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></button>
-      </div>
+      <nav class="nav-links" id="nav-links" aria-label="主要">
+        <a href="searchCard.html">查價</a>
+        <a href="championList.html">牌組</a>
+        <a href="priceIncrease_v33.html">漲幅</a>
+        <a href="deckPrice.html">預算</a>
+      </nav>
+      <a class="pill pill--lav" href="searchCard.html" data-track="nav_cta">開始查卡</a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="開啟選單">
+        <svg class="i-open" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg>
+        <svg class="i-close" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
     </div>
-  </nav>
+  </header>
 
-  <section class="hero" id="main" tabindex="-1">
-    <div class="hero__scene" aria-hidden="true">
-      <div class="hero__rail hero__rail--back"></div>
-      <div class="hero__rail"></div>
-      <figure class="hero__art hero__art--back">
-        <img src="assets/landing-page/bd_w54_070.png" alt="" width="400" height="558" decoding="async" onerror="this.parentElement.hidden = true;">
-      </figure>
-      <figure class="hero__art">
-        <img src="assets/landing-page/bd_w54_070ssp.png" alt="" width="400" height="558" fetchpriority="high" decoding="async" onerror="this.parentElement.hidden = true;">
-      </figure>
-    </div>
-    <div class="hero__copy">
-      <h1 class="hero__title">卡片雲</h1>
-      <p class="hero__subtitle"><strong>每一張熱愛，都值得了解。</strong>WS 卡牌價格、牌組與市場走勢。<br>為你的下一次收藏，找到依據。</p>
-      <div class="hero__cta">
-        <a href="searchCard.html" class="btn btn--primary" data-track="hero_primary_cta">開始查卡 <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a>
-      </div>
-      <p class="hero__subnav">
-        <a href="championList.html" data-track="hero_secondary_decks">優勝牌組</a>
-        <a href="increase.html" data-track="hero_secondary_ranking">漲幅排行</a>
-      </p>
-    </div>
-    <p class="hero__caption">BanG Dream! 少女樂團派對<span>BD/W54-070SSP</span></p>
-    <div class="hero__foot">
-      <span>Weiss Schwarz / 卡牌資訊一站整合</span>
-      <a href="#products">探索卡牌工具 <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a>
-    </div>
-  </section>
-
-  <section class="section section--white" id="products">
-    <div class="container">
-      <div class="section__header reveal">
-        <h2 class="section__title">下一步，從這裡開始。</h2>
-        <p class="section__subtitle">從查價到分析，WS-Cards 整合你需要的每一項功能</p>
-      </div>
-      <!-- The five columns come in left to right, so the price board reads as
-           being posted rather than appearing all at once. Note the reveal sits
-           on each __row, not on .product-ledger: that wrapper is
-           `display: contents` here, so it has no box to fade or move. -->
-      <div class="products" data-reveal-stagger="70">
-        <a class="product-feature reveal" href="line_test_v88.html" data-track="product_card_trends" aria-labelledby="pc-trends">
-          <span class="product-feature__tag">trends</span>
-          <h3 id="pc-trends">庫存價格漲幅趨勢</h3>
-          <p>價格與庫存，放回時間裡看。</p>
-          <span class="product-feature__cta">查看趨勢 <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></span>
-        </a>
-        <div class="product-ledger">
-          <a class="product-ledger__row reveal" href="searchCard.html" data-track="product_card_search" aria-labelledby="pc-search">
-            <span class="product-ledger__tag">search</span>
-            <span class="product-ledger__body">
-              <span class="product-ledger__title" id="pc-search">卡片搜尋</span>
-              <span class="product-ledger__desc">輸入卡名或編號，找到價格走勢與相關牌組</span>
-            </span>
-            <span class="product-ledger__arrow"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></span>
-          </a>
-          <a class="product-ledger__row reveal" href="championList.html" data-track="product_card_decks" aria-labelledby="pc-decks">
-            <span class="product-ledger__tag">decks</span>
-            <span class="product-ledger__body">
-              <span class="product-ledger__title" id="pc-decks">優勝上位牌組</span>
-              <span class="product-ledger__desc">日台賽事優勝牌組，按系列與色別篩選</span>
-            </span>
-            <span class="product-ledger__arrow"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></span>
-          </a>
-          <a class="product-ledger__row reveal" href="increase.html" data-track="product_card_ranking" aria-labelledby="pc-ranking">
-            <span class="product-ledger__tag">rank</span>
-            <span class="product-ledger__body">
-              <span class="product-ledger__title" id="pc-ranking">漲幅排行</span>
-              <span class="product-ledger__desc">按漲跌幅排序，及早發現市場熱點</span>
-            </span>
-            <span class="product-ledger__arrow"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></span>
-          </a>
-          <a class="product-ledger__row product-ledger__row--flagship reveal" href="deckPrice.html" data-track="product_card_analysis" aria-labelledby="pc-analysis">
-            <span class="product-ledger__tag">analysis</span>
-            <span class="product-ledger__body">
-              <span class="product-ledger__title" id="pc-analysis">牌組分析</span>
-              <span class="product-ledger__desc">計算牌組總價，比較市場平均，輔助預算</span>
-            </span>
-            <span class="product-ledger__arrow"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></span>
-          </a>
+  <main id="main">
+    <section class="opener">
+      <div class="wrap">
+        <h1 class="type-statement"><span>卡片雲：</span>WS 卡牌查價工具</h1>
+        <p class="type-sub">卡片價格、優勝牌組與市場漲幅，給 Weiss Schwarz 玩家的查詢工具。</p>
+        <div class="stores">
+          <a class="pill pill--store" href="searchCard.html" data-track="hero_primary_cta">開始查卡</a>
+          <a class="pill pill--store" href="championList.html" data-track="hero_secondary_decks">優勝牌組</a>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section class="section section--alt" id="features">
-    <div class="container">
-
-      <!-- Copy lands first, screenshot follows: the sentence is what the
-           reader needs before the image means anything. -->
-      <div class="feature feature--spotlight" data-reveal-stagger="140">
-        <div class="feature__content reveal">
-          <h2>喜歡一張卡。<br>也了解它的走勢。</h2>
-          <p>從歷史價格到庫存變化，把單次報價放回完整脈絡。收藏、交易之前，多一份判斷的依據。</p>
-          <a href="line_test_v88.html" class="feature__link" data-track="feature_trends_link">查看趨勢 <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a>
-        </div>
-        <div class="feature__visual reveal" style="--reveal-shift: 40px;">
-          <div class="feature__media feature__media--shot" data-theme="trends" role="img" aria-label="各卡號漲幅趨勢頁面示意：左側是卡面預覽，右側是最新售價、近 30 日高低與近一年的價格走勢圖。">
-            <div class="shot" aria-hidden="true">
-              <div class="shot__bar">
-                <span class="shot__menu"><i></i><i></i><i></i></span>
-                <span class="shot__title">各卡號漲幅趨勢</span>
-                <span class="shot__tag">WS</span>
-                <span class="shot__theme"><svg class="ico" focusable="false"><use href="#i-sun"/></svg></span>
-              </div>
-              <div class="shot__body" tabindex="-1">
-                <div class="shot__col shot__col--card shot__panel shot__panel--card">
-                  <div class="shot__phead">
-                    <svg class="ico" focusable="false"><use href="#i-image"/></svg>
-                    <span>卡面預覽</span>
-                    <span class="shot__collapse"></span>
-                  </div>
-                  <div class="shot__card">
-                    <img src="assets/landing-page/bd_w54_070ssp.png" alt="" width="400" height="558" loading="lazy" decoding="async">
-                  </div>
+      <figure class="stage stage--hero">
+        <div class="crop" style="--z:var(--z-hero);--crop:1">
+          <div class="phone" role="img" aria-label="卡片雲查價畫面示意：湊友希那 SSP，含範例價格與走勢">
+            <div class="island"></div>
+            <div class="screen">
+              <div class="app">
+                <div class="card-hero">
+                  <div class="card-hero__bg" style="background-image:url('assets/landing-page/bd_w54_070ssp.png')"></div>
+                  <img src="assets/landing-page/bd_w54_070ssp.png" alt="湊友希那 SSP 卡片官方預覽，保留 SAMPLE 標記" width="400" height="558" fetchpriority="high" decoding="async">
                 </div>
-                <div class="shot__col shot__col--data">
-                  <div class="shot__panel shot__panel--stats">
-                  <div class="shot__stats">
-                    <div class="shot__stat">
-                      <span class="shot__stat-mark">¥</span>
-                      <span><span class="shot__stat-label">最新售價（日圓）</span><span class="shot__stat-value">¥348,000</span></span>
-                    </div>
-                    <div class="shot__stat">
-                      <span class="shot__stat-mark">↑</span>
-                      <span><span class="shot__stat-label">近 30 日最高</span><span class="shot__stat-value">¥348,000</span></span>
-                    </div>
-                    <div class="shot__stat">
-                      <span class="shot__stat-mark">↓</span>
-                      <span><span class="shot__stat-label">近 30 日最低</span><span class="shot__stat-value">¥348,000</span></span>
-                    </div>
-                    <div class="shot__stat">
-                      <span class="shot__stat-mark">−</span>
-                      <span><span class="shot__stat-label">近 7 日漲跌</span><span class="shot__stat-value shot__stat-value--flat">0.0%</span></span>
-                    </div>
-                  </div>
-                  <p class="shot__note">資料日期 9/10，來源遊遊亭。</p>
-                  </div>
-                  <div class="shot__panel shot__panel--chart">
-                  <div class="shot__phead shot__phead--chart">
-                    <svg class="ico" focusable="false"><use href="#i-trend"/></svg>
-                    <span>價格走勢<em>近一年</em><b>▾</b></span>
-                    <span class="shot__collapse"></span>
-                  </div>
-                  <div class="shot__legend"><span class="shot__dot"></span>日圓</div>
-                  <div class="shot__plot">
-                    <!-- Axis positions are percentages of the plot box, so the
-                         same markup serves the wide frame and the phone frame;
-                         the odd gridlines drop out when the box gets short. -->
-                    <div class="shot__yaxis">
-                      <span style="--y:0">360k</span>
-                      <span class="shot--minor" style="--y:16.667">350k</span>
-                      <span style="--y:33.333">340k</span>
-                      <span class="shot--minor" style="--y:50">330k</span>
-                      <span style="--y:66.667">320k</span>
-                      <span class="shot--minor" style="--y:83.333">310k</span>
-                      <span style="--y:100">300k</span>
-                    </div>
-                    <svg class="shot__grid" viewBox="0 0 553 183" preserveAspectRatio="none" focusable="false">
-                      <line x1="0" y1="0" x2="553" y2="0"/>
-                      <line class="shot--minor" x1="0" y1="30.5" x2="553" y2="30.5"/>
-                      <line x1="0" y1="61" x2="553" y2="61"/>
-                      <line class="shot--minor" x1="0" y1="91.5" x2="553" y2="91.5"/>
-                      <line x1="0" y1="122" x2="553" y2="122"/>
-                      <line class="shot--minor" x1="0" y1="152.5" x2="553" y2="152.5"/>
-                      <line x1="0" y1="183" x2="553" y2="183"/>
-                      <!-- 320k, a dip to 310k, then 330k / 340k and a flat
-                           348k over the final ~31 days — which is what makes
-                           the three tiles read the same number and the 7-day
-                           change read 0.0%. Move one and re-derive the rest. -->
-                      <path d="M0 122H46V152.5H120V122H430V91.5H470V61H505V36.6H553"/>
-                    </svg>
-                  </div>
-                  <div class="shot__xaxis">
-                    <span style="--x:0">08/06</span>
-                    <span style="--x:16.3">10/24</span>
-                    <span style="--x:32.5">12/19</span>
-                    <span style="--x:48.8">02/15</span>
-                    <span style="--x:65.1">04/16</span>
-                    <span style="--x:81.4">06/07</span>
-                    <span style="--x:97.6">07/28</span>
-                  </div>
-                  </div>
+                <div class="card-meta">
+                  <div class="kicker">BanG Dream! · BD/W54-070SSP</div>
+                  <div class="card-name">湊友希那</div>
+                  <div class="card-sub">SSP · 範例資料</div>
+                </div>
+                <div class="price-block">
+                  <div class="price-label">目前價格</div>
+                  <div class="price-figure">¥12,800</div>
+                  <div class="change up">+¥1,150（9.9%）近 30 天</div>
+                  <svg class="chart" viewBox="0 0 354 120" aria-hidden="true">
+                    <path d="M0 86 C40 82, 70 90, 100 74 S160 48, 200 56 S270 30, 354 24" fill="none" stroke="#b9b6e9" stroke-width="2.4"/>
+                    <path d="M0 86 C40 82, 70 90, 100 74 S160 48, 200 56 S270 30, 354 24 L354 120 L0 120 Z" fill="rgba(185,182,233,.12)"/>
+                  </svg>
+                  <div class="periods"><span>7D</span><span class="is-on">30D</span><span>90D</span><span>1Y</span></div>
                 </div>
               </div>
-              <span class="shot__fab shot__fab--download"><svg class="ico" focusable="false"><use href="#i-download"/></svg></span>
-              <span class="shot__fab shot__fab--top"><svg class="ico" focusable="false"><use href="#i-chevron-up"/></svg></span>
             </div>
           </div>
-          <p class="feature__caption"><span>介面示意圖，卡片與數值為範例，非即時報價。</span></p>
         </div>
-      </div>
-    </div>
-  </section>
+        <figcaption class="type-fine">介面示意，卡片與數值為範例，非即時報價。</figcaption>
+      </figure>
+    </section>
 
-  <section class="discovery" aria-labelledby="discovery-title">
-    <div class="container">
-      <div class="discovery__heading reveal">
-        <h2 class="section__title" id="discovery-title">找到你的下一張。<br>也找到下一種可能。</h2>
-        <p>從喜歡的角色出發，走向自己的構築。卡片資訊與賽事牌組，都在這裡。</p>
+    <section class="sec">
+      <div class="wrap">
+        <p class="words">
+          <span class="type-statement reveal">查價。</span>
+          <span class="type-statement reveal" style="--d:.25s">牌組。</span>
+          <span class="type-statement reveal" style="--d:.5s">漲幅。</span>
+        </p>
+        <h2 class="type-sub reveal" style="--d:.75s;font-weight:400">從一張卡的價格，看到整副牌組與市場變化。</h2>
       </div>
-      <div class="discovery__grid" data-reveal-stagger="130">
-        <article class="discovery__item reveal">
-          <h3>卡名、卡號，一次找到。</h3>
-          <p>想起一個名字，或手上只有卡號，都能從搜尋開始，找到你關心的卡片。</p>
-          <a href="searchCard.html" class="feature__link" data-track="feature_search_link">搜尋卡片 <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-          <div class="discovery__art">
-            <img src="assets/landing-page/bd_w54_070.png" alt="湊友希那 WS 卡片官方預覽，保留 SAMPLE 標記" width="400" height="558" loading="lazy" decoding="async" onerror="this.hidden = true;">
-            <div><strong>BanG Dream! 少女樂團派對</strong><span>BD/W54-070</span><a href="searchCard.html" class="feature__link" data-track="mid_cta_primary">開始查卡 <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+    </section>
+
+    <section class="sec" id="tools">
+      <div class="wrap">
+        <h2 class="type-headline reveal">WS 卡牌查價、牌組與漲幅</h2>
+        <ul class="facts">
+          <li class="reveal"><h3>卡名或卡號，都能找到。</h3></li>
+          <li class="reveal" style="--d:.08s"><h3>價格與庫存，放回時間裡看。</h3></li>
+          <li class="reveal" style="--d:.16s"><h3>日台優勝牌組，按系列篩選。</h3></li>
+          <li class="reveal" style="--d:.24s"><h3>漲跌幅排行，看見市場熱點。</h3></li>
+          <li class="reveal" style="--d:.32s"><h3>牌組總額，組牌前先算清楚。</h3></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap">
+        <h2 class="type-headline reveal">畫面：查價、漲幅與牌組預算</h2>
+        <p class="type-sub reveal">查價、漲幅排行與牌組預算，就是這些工具在站上的樣子。</p>
+      </div>
+      <div class="reel reveal" tabindex="0" role="region" aria-label="功能畫面，可左右滑動">
+        <figure>
+          <div class="crop" style="--z:var(--z-reel);--crop:.92">
+            <div class="phone" role="img" aria-label="漲幅排行示意畫面，範例資料">
+              <div class="island"></div>
+              <div class="screen">
+                <div class="app">
+                  <div class="search-bar">搜尋卡片名稱或卡號</div>
+                  <div class="list">
+                    <div class="list-title">漲幅排行</div>
+                    <div class="row">
+                      <img src="assets/landing-page/bd_w54_070ssp.png" alt="" width="42" height="58">
+                      <div class="row-text"><div class="row-name">湊友希那</div><div class="row-set">BD/W54-070SSP</div></div>
+                      <div class="row-price">¥12,800<br><span class="up">+9.9%</span></div>
+                    </div>
+                    <div class="row">
+                      <img src="assets/landing-page/bd_w54_070.png" alt="" width="42" height="58">
+                      <div class="row-text"><div class="row-name">湊友希那</div><div class="row-set">BD/W54-070</div></div>
+                      <div class="row-price">¥2,400<br><span class="up">+4.2%</span></div>
+                    </div>
+                    <div class="row">
+                      <img src="assets/landing-page/bd_w54_070ssp.png" alt="" width="42" height="58">
+                      <div class="row-text"><div class="row-name">範例卡片</div><div class="row-set">範例編號</div></div>
+                      <div class="row-price">¥1,150<br><span class="down">−3.1%</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </article>
-        <article class="discovery__item reveal">
-          <h3>靈感，來自賽場。</h3>
-          <p>參考日本與台灣賽事的優勝牌組，看看熟悉的系列，還能如何搭配。</p>
-          <a href="championList.html" class="feature__link" data-track="feature_decks_link">探索優勝牌組 <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-          <div class="discovery__art">
-            <img src="assets/landing-page/bd_w54_070ssp.png" alt="湊友希那 SSP 卡片官方預覽，非賽事牌組示意" width="400" height="558" loading="lazy" decoding="async" onerror="this.hidden = true;">
-            <div><strong>收藏的熱愛，構築的起點。</strong><span>BD/W54-070SSP</span></div>
+          <figcaption>漲幅</figcaption>
+        </figure>
+
+        <figure>
+          <div class="crop" style="--z:var(--z-reel);--crop:.92">
+            <div class="phone" role="img" aria-label="牌組預算示意畫面，範例資料">
+              <div class="island"></div>
+              <div class="screen">
+                <div class="app">
+                  <div class="list">
+                    <div class="list-title">牌組總額</div>
+                  </div>
+                  <div class="deck-total">
+                    <div class="price-label">估算總額</div>
+                    <div class="price-figure">¥86,400</div>
+                    <div class="card-sub">50 張 · 範例資料</div>
+                  </div>
+                  <div class="list">
+                    <div class="row">
+                      <img src="assets/landing-page/bd_w54_070ssp.png" alt="" width="42" height="58">
+                      <div class="row-text"><div class="row-name">湊友希那 SSP ×1</div><div class="row-set">BD/W54-070SSP</div></div>
+                      <div class="row-price">¥12,800</div>
+                    </div>
+                    <div class="row">
+                      <img src="assets/landing-page/bd_w54_070.png" alt="" width="42" height="58">
+                      <div class="row-text"><div class="row-name">湊友希那 ×4</div><div class="row-set">BD/W54-070</div></div>
+                      <div class="row-price">¥9,600</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </article>
-      </div>
-    </div>
-  </section>
+          <figcaption>預算</figcaption>
+        </figure>
 
-  <section class="tool-pair" aria-label="市場與預算工具">
-    <div class="container" data-reveal-stagger="120">
-      <article class="reveal">
-        <h2>市場焦點，一眼掌握。</h2>
-        <p>從漲跌幅發現值得關注的卡片，再深入查看價格變化。</p>
-        <a href="priceIncrease_v33.html" class="feature__link" data-track="feature_ranking_link">看漲幅排行 <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-      </article>
-      <article class="reveal">
-        <h2>組牌之前，心裡有數。</h2>
-        <p>計算牌組總價，把構築想法與手上的預算放在一起考量。</p>
-        <a href="deckPrice.html" class="feature__link" data-track="feature_analysis_link">計算牌組預算 <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-      </article>
-    </div>
-  </section>
-
-  <section class="section section--white">
-    <div class="container">
-      <div class="setup reveal">
-        <div class="setup__info">
-          <h2 class="setup__title">就從這張卡開始。</h2>
-          <p class="setup__text">BanG Dream! 少女樂團派對<br>湊友希那 / SSP</p>
-        </div>
-        <div class="code-block">
-          <div class="code-block__header">
-            <span class="code-block__label">卡號</span>
-            <button class="code-block__copy" id="copyBtn" type="button" hidden
-                    data-copy="BD/W54-070SSP" aria-live="polite">
-              <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg> 複製卡號
-            </button>
+        <figure>
+          <div class="crop" style="--z:var(--z-reel);--crop:.92">
+            <div class="phone" role="img" aria-label="系列卡表與範例價格">
+              <div class="island"></div>
+              <div class="screen">
+                <div class="app">
+                  <div class="list">
+                    <div class="list-title">BanG Dream!</div>
+                    <div class="card-sub" style="padding:0 6px 4px;">少女樂團派對 · 範例資料</div>
+                  </div>
+                  <div class="search-bar">搜尋這個系列</div>
+                  <div class="grid3">
+                    <div class="gtile"><img src="assets/landing-page/bd_w54_070.png" alt=""><span>¥2,400</span></div>
+                    <div class="gtile"><img src="assets/landing-page/bd_w54_070ssp.png" alt=""><span>¥12,800</span></div>
+                    <div class="gtile"><img src="assets/landing-page/bd_w54_070.png" alt=""><span>¥980</span></div>
+                    <div class="gtile"><img src="assets/landing-page/bd_w54_070ssp.png" alt=""><span>¥6,200</span></div>
+                    <div class="gtile"><img src="assets/landing-page/bd_w54_070.png" alt=""><span>¥1,450</span></div>
+                    <div class="gtile"><img src="assets/landing-page/bd_w54_070ssp.png" alt=""><span>¥3,100</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="code-block__body" id="codeContent">BD/W54-070SSP<br><a class="url" href="searchCard.html">前往卡片搜尋</a></div>
-        </div>
+          <figcaption>系列</figcaption>
+        </figure>
       </div>
-    </div>
-  </section>
+      <p class="type-fine wrap" style="margin-top:22px;">介面示意，卡片與數值為範例，非即時報價。</p>
+    </section>
 
-  <section class="pricing" id="pricing" aria-labelledby="pricing-title">
-    <div class="container">
-      <div class="section__header reveal">
-        <h2 class="section__title" id="pricing-title">先免費用，想幫忙再贊助。</h2>
-        <p class="section__subtitle">查價、搜尋與牌組工具維持開放。贊助是純打賞，沒有額外權益。</p>
+    <section class="sec sec--quiet">
+      <div class="wrap">
+        <h2 class="type-label">卡片雲工具</h2>
+        <ul class="links">
+          <li><a href="searchCard.html" data-track="tool_search">卡片搜尋</a></li>
+          <li><a href="championList.html" data-track="tool_decks">優勝牌組</a></li>
+          <li><a href="priceIncrease_v33.html" data-track="tool_ranking">漲幅排行</a></li>
+          <li><a href="deckPrice.html" data-track="tool_budget">牌組預算</a></li>
+          <li><a href="line_test_v103.html" data-track="tool_trends">庫存趨勢</a></li>
+        </ul>
       </div>
-      <div class="pricing__grid" data-reveal-stagger="120">
-        <article class="pricing__plan pricing__plan--free reveal">
-          <p class="pricing__label">免費</p>
-          <p class="pricing__price">NT$0<span>核心功能全部可用</span></p>
-          <p class="pricing__text">卡片搜尋、價格查詢、牌組預算與漲幅資訊，照常使用，不需註冊付費。</p>
-          <a href="searchCard.html" class="btn btn--primary" data-track="pricing_free_cta">開始查卡 <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-        </article>
-        <article class="pricing__plan pricing__plan--sponsor reveal">
-          <p class="pricing__label">贊助</p>
-          <p class="pricing__price">任意金額<span>純打賞，感謝支持</span></p>
-          <p class="pricing__text">若這個小工具有幫到你，歡迎透過綠界贊助，幫助維持運作。沒有去廣告或提早功能。</p>
-          <!-- TODO: replace with real ECPay URL -->
-          <a href="https://payment.ecpay.com.tw/" class="btn btn--secondary" data-track="pricing_sponsor_cta" target="_blank" rel="noopener noreferrer">前往綠界贊助 <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-        </article>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="final-cta" id="cta">
-    <div class="container">
-      <div class="final-cta__box reveal">
-        <div>
-          <h2 class="final-cta__title">下一張，會是什麼？</h2>
-          <p class="final-cta__text">把熱愛留給收藏。查價、牌組與市場資訊，交給卡片雲。</p>
-        </div>
-        <div class="final-cta__buttons">
-          <a href="searchCard.html" class="btn btn--primary" data-track="final_cta_primary">開始查卡 <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    <section class="sec" id="start">
+      <div class="wrap">
+        <h2 class="type-statement reveal"><em>免費</em>就能查。</h2>
+        <p class="type-sub reveal">查價、搜尋與牌組工具維持開放。想幫忙再贊助。</p>
+        <div class="stores reveal">
+          <a class="pill pill--store" href="searchCard.html" data-track="final_cta_primary">開始查卡</a>
+          <a class="pill pill--store" href="https://payment.ecpay.com.tw/" data-track="pricing_sponsor_cta" target="_blank" rel="noopener noreferrer">前往贊助</a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <footer class="footer">
-    <div class="container">
-      <!-- Smaller shift here: the footer is dense with links, and a 28px
-           travel on four columns at once reads as the page still loading. -->
-      <div class="footer__grid" data-reveal-stagger="70" style="--reveal-shift: 16px;">
-        <div class="footer__brand reveal">
-          <a href="index.html" class="navbar__logo">
-            <div class="navbar__logo-icon" aria-hidden="true">卡</div>
-            <span>卡片雲</span>
-          </a>
-          <p>卡片雲是玩家製作的非官方資訊工具，提供 Weiss Schwarz 卡片價格、牌組與市場資料整理。<br><br>卡片名稱、圖像及相關商標之權利屬於各自權利人<br><br>本站僅供資訊參考，價格與庫存可能隨時變動，實際交易資訊請以賣場為準。</p>
-        </div>
-        <div class="footer__col reveal">
-          <h4>功能</h4>
-          <ul>
-            <li><a href="deckPrice.html">價格查詢</a></li>
-            <li><a href="championList.html">優勝牌組</a></li>
-            <li><a href="searchCard.html">卡片搜尋</a></li>
-            <li><a href="increase.html">漲幅記錄</a></li>
-          </ul>
-        </div>
-        <div class="footer__col reveal">
-          <h4>工具</h4>
-          <ul>
-            <li><a href="deckPrice.html" data-track="footer_analysis_link">牌組分析</a></li>
-            <li><a href="line_test_v88.html" data-track="footer_stock_link">庫存追蹤</a></li>
-          </ul>
-        </div>
-        <div class="footer__col reveal">
-          <h4>連結</h4>
-          <ul>
-            <li><a href="index.html" data-track="footer_home_link">主站首頁</a></li>
-            <li><a href="#products">功能總覽</a></li>
-            <li><a href="#cta">開始使用</a></li>
-          </ul>
-        </div>
+    <div class="wrap">
+      <div class="footer-top">
+        <a class="nav-logo" href="index.html">
+          <span class="nav-mark" aria-hidden="true">卡</span>
+          卡片雲
+        </a>
+        <nav class="footer-links" aria-label="主站">
+          <a href="index.html" data-track="footer_home_link">主站首頁</a>
+        </nav>
       </div>
-      <div class="footer__bottom">
-        <span>&copy; 2026 卡片雲</span>
-        <span class="footer__signature">為玩家而做，為熱愛而留。</span>
-      </div>
+      <nav class="footer-links" aria-label="工具">
+        <a href="searchCard.html">卡片搜尋</a>
+        <a href="championList.html">優勝牌組</a>
+        <a href="priceIncrease_v33.html">漲幅排行</a>
+        <a href="deckPrice.html" data-track="footer_analysis_link">牌組預算</a>
+        <a href="line_test_v103.html" data-track="footer_stock_link">庫存趨勢</a>
+      </nav>
+      <p class="disclaimer">卡片雲是玩家製作的非官方資訊工具，提供 Weiss Schwarz 卡片價格、牌組與市場資料整理。卡片名稱、圖像及相關商標之權利屬於各自權利人。本站僅供資訊參考，價格與庫存可能隨時變動，實際交易資訊請以賣場為準。</p>
     </div>
   </footer>
 
@@ -2517,439 +867,72 @@
     (function () {
       'use strict';
 
-      // Point this at a collector to make clicks survive the navigation that
-      // follows them. Left empty, tracking stays dataLayer/GTM-only and no
-      // beacon is queued or sent.
-      var TRACK_ENDPOINT = '';
+      var nav = document.getElementById('nav');
+      var toggle = document.getElementById('nav-toggle');
+      var links = document.getElementById('nav-links');
+
+      function setOpen(open) {
+        nav.toggleAttribute('data-open', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? '關閉選單' : '開啟選單');
+      }
+
+      toggle.addEventListener('click', function () {
+        setOpen(!nav.hasAttribute('data-open'));
+      });
+      links.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () { setOpen(false); });
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && nav.hasAttribute('data-open')) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
 
       var dataLayer = window.dataLayer = window.dataLayer || [];
-      var pendingEvents = [];
-
-      // localStorage throws, not returns null, in some privacy modes.
-      function readStored(key) {
-        try {
-          return window.localStorage.getItem(key);
-        } catch (err) {
-          return null;
-        }
-      }
-
-      function writeStored(key, value) {
-        try {
-          if (value === null) {
-            window.localStorage.removeItem(key);
-          } else {
-            window.localStorage.setItem(key, value);
-          }
-        } catch (err) {
-          /* storage unavailable — tracking still works, it just won't persist */
-        }
-      }
-
-      var isTrackDebug = /[?&]debugTrack=1(?:&|$)/.test(window.location.search) ||
-        readStored('ws_cards_track_debug') === '1';
-
-      function flushEvents() {
-        if (!TRACK_ENDPOINT || !pendingEvents.length || !navigator.sendBeacon) {
-          return;
-        }
-        var batch = pendingEvents.splice(0, pendingEvents.length);
-        var blob = new Blob([JSON.stringify(batch)], { type: 'application/json' });
-        if (!navigator.sendBeacon(TRACK_ENDPOINT, blob)) {
-          // Queue is full or the payload was rejected; keep them for a later flush.
-          pendingEvents = batch.concat(pendingEvents);
-        }
-      }
-
-      function trackEvent(name, payload) {
-        var eventPayload = Object.assign({
-          event: name,
-          page: 'landingPage_4',
-          timestamp: Date.now()
-        }, payload || {});
-        dataLayer.push(eventPayload);
-        if (TRACK_ENDPOINT) {
-          pendingEvents.push(eventPayload);
-        }
-        if (isTrackDebug) {
-          // Debug mode helps verify event payloads without external analytics tools.
-          console.log('[ws-cards-track]', eventPayload);
-        }
-      }
-
-      // A click that navigates away cancels in-flight requests, so these two
-      // events are the last reliable point to hand the batch to the browser.
-      document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'hidden') {
-          flushEvents();
-        }
-      });
-      window.addEventListener('pagehide', flushEvents);
-
-      window.wsCardsTrackDebug = {
-        enable: function () {
-          writeStored('ws_cards_track_debug', '1');
-          console.log('[ws-cards-track] debug enabled');
-        },
-        disable: function () {
-          writeStored('ws_cards_track_debug', null);
-          console.log('[ws-cards-track] debug disabled');
-        },
-        pending: function () {
-          return pendingEvents.slice();
-        },
-        flush: flushEvents
-      };
-
-      var announceClose = document.getElementById('announceClose');
-      announceClose.addEventListener('click', function () {
-        document.documentElement.classList.add('is-banner-hidden');
-        writeStored('ws_cards_banner_dismissed', window.WS_BANNER_ID);
-        trackEvent('announce_dismiss', { target: window.WS_BANNER_ID });
-      });
-      announceClose.hidden = false;
-
-      var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      var navbar = document.getElementById('navbar');
-      window.addEventListener('scroll', function () {
-        navbar.classList.toggle('scrolled', window.scrollY > 50);
-      }, { passive: true });
-
-      var navToggle = document.getElementById('navToggle');
-      var navLinks = document.getElementById('navLinks');
-
-      function setNavOpen(open) {
-        navLinks.classList.toggle('is-open', open);
-        navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      }
-
-      navToggle.addEventListener('click', function () {
-        setNavOpen(!navLinks.classList.contains('is-open'));
-      });
-
-      navLinks.querySelectorAll('a').forEach(function (link) {
-        link.addEventListener('click', function () {
-          setNavOpen(false);
-        });
-      });
-
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && navLinks.classList.contains('is-open')) {
-          setNavOpen(false);
-          navToggle.focus();
-        }
-      });
-
-      document.addEventListener('click', function (event) {
-        if (!navLinks.classList.contains('is-open')) {
-          return;
-        }
-        if (!navLinks.contains(event.target) && !navToggle.contains(event.target)) {
-          setNavOpen(false);
-        }
-      });
-      navbar.classList.add('is-enhanced');
-      navToggle.hidden = false;
-
-      // Product cards are real anchors now, so navigation is the browser's job —
-      // this only records the click and keeps the original event names.
       document.querySelectorAll('[data-track]').forEach(function (el) {
         el.addEventListener('click', function () {
-          trackEvent((el.classList.contains('product-feature') || el.classList.contains('product-ledger__row')) ? 'product_card_click' : 'cta_click', {
+          dataLayer.push({
+            event: 'cta_click',
+            page: 'landingPage_6',
             target: el.getAttribute('data-track'),
-            href: el.getAttribute('href') || ''
+            href: el.getAttribute('href') || '',
+            timestamp: Date.now()
           });
         });
       });
 
-      var copyBtn = document.getElementById('copyBtn');
-      var codeContent = document.getElementById('codeContent');
-
-      var copyResetTimer;
-
-      function showCopied() {
-        clearTimeout(copyResetTimer);
-        copyBtn.classList.add('is-copied');
-        copyBtn.innerHTML = '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> 已複製';
-        copyResetTimer = setTimeout(function () {
-          copyBtn.classList.remove('is-copied');
-          copyBtn.innerHTML = '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg> 複製卡號';
-        }, 2000);
-      }
-
-      function legacyCopy(text) {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.top = '0';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        var copied = false;
-        try {
-          copied = document.execCommand('copy');
-        } catch (err) {
-          copied = false;
-        }
-        document.body.removeChild(ta);
-        return copied;
-      }
-
-      copyBtn.addEventListener('click', function () {
-        var text = copyBtn.getAttribute('data-copy') || codeContent.innerText;
-        function fallback() {
-          if (legacyCopy(text)) {
-            showCopied();
-          } else {
-            window.prompt('請手動複製以下卡號', text);
-          }
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          // Clipboard API rejects on insecure origins and when permission is denied.
-          navigator.clipboard.writeText(text).then(showCopied, fallback);
-        } else {
-          fallback();
-        }
-      });
-      copyBtn.hidden = false;
-
-      var hero = document.querySelector('.hero');
-      var heroArt = hero.querySelector('.hero__art:not(.hero__art--back)');
-      var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      hero.addEventListener('pointermove', function (event) {
-        if (!finePointer.matches || reducedMotion.matches) return;
-        var bounds = hero.getBoundingClientRect();
-        var position = Math.max(70, Math.min(130, 70 + (event.clientX - bounds.left) / bounds.width * 60));
-        heroArt.style.setProperty('--light-position', position + '%');
-        hero.classList.add('is-interactive');
-      }, { passive: true });
-      hero.addEventListener('pointerleave', function () {
-        heroArt.style.removeProperty('--light-position');
-      });
-
-      var parallaxItems = [
-        { element: hero.querySelector('.hero__art:not(.hero__art--back)'), desktop: 28, mobile: 10 },
-        { element: hero.querySelector('.hero__art--back'), desktop: 44, mobile: 0 },
-        { element: hero.querySelector('.hero__rail:not(.hero__rail--back)'), desktop: 64, mobile: 18 },
-        { element: hero.querySelector('.hero__rail--back'), desktop: 80, mobile: 18 }
-      ].filter(function (item) { return item.element; });
-      var discoveryParallaxItems = Array.prototype.slice.call(document.querySelectorAll('.discovery__art img')).map(function (element) {
-        return { element: element, parent: element.closest('.discovery__art') };
-      }).filter(function (item) { return item.parent; });
-      var parallaxActive = true;
-      var parallaxFrame = 0;
-      var parallaxObserver;
-      var parallaxIsMobile = window.matchMedia('(max-width: 700px)');
-
-      function clearParallax() {
-        parallaxItems.forEach(function (item) {
-          item.element.style.removeProperty('--parallax-y');
-        });
-        discoveryParallaxItems.forEach(function (item) {
-          item.element.style.removeProperty('--discovery-parallax-y');
-        });
-      }
-
-      function updateParallax() {
-        parallaxFrame = 0;
-        var bounds = hero.getBoundingClientRect();
-        var inRange = bounds.bottom > -80 && bounds.top < window.innerHeight + 80;
-        if (prefersReduced || document.hidden) {
-          clearParallax();
-          return;
-        }
-        if (inRange) {
-          var progress = Math.max(0, Math.min(1, -bounds.top / Math.max(1, bounds.height)));
-          parallaxItems.forEach(function (item) {
-            var limit = parallaxIsMobile.matches ? item.mobile : item.desktop;
-            item.element.style.setProperty('--parallax-y', (progress * limit).toFixed(2) + 'px');
-          });
-        } else {
-          parallaxItems.forEach(function (item) {
-            item.element.style.removeProperty('--parallax-y');
-          });
-        }
-        discoveryParallaxItems.forEach(function (item) {
-          if (parallaxIsMobile.matches) {
-            item.element.style.removeProperty('--discovery-parallax-y');
-            return;
-          }
-          var itemBounds = item.parent.getBoundingClientRect();
-          var itemInRange = itemBounds.bottom > -40 && itemBounds.top < window.innerHeight + 40;
-          if (!itemInRange) {
-            item.element.style.removeProperty('--discovery-parallax-y');
-            return;
-          }
-          var itemProgress = Math.max(0, Math.min(1, (window.innerHeight - itemBounds.top) / (window.innerHeight + itemBounds.height)));
-          item.element.style.setProperty('--discovery-parallax-y', ((0.5 - itemProgress) * 20).toFixed(2) + 'px');
-        });
-      }
-
-      function requestParallaxUpdate() {
-        if (!parallaxFrame && !prefersReduced) {
-          parallaxFrame = requestAnimationFrame(updateParallax);
-        }
-      }
-
-      if (!prefersReduced && 'IntersectionObserver' in window) {
-        parallaxObserver = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.target === hero) {
-              parallaxActive = entry.isIntersecting;
-              requestParallaxUpdate();
-            }
-          });
-        }, { threshold: 0, rootMargin: '80px 0px 80px 0px' });
-        parallaxObserver.observe(hero);
-        window.addEventListener('scroll', requestParallaxUpdate, { passive: true });
-        window.addEventListener('resize', requestParallaxUpdate, { passive: true });
-        document.addEventListener('visibilitychange', requestParallaxUpdate);
-        updateParallax();
-      }
-      if (isTrackDebug) {
-        window.wsCardsParallaxUpdate = updateParallax;
-      }
-
-      // ===== Scroll reveal =====
-      // Children of a [data-reveal-stagger] container come in one after
-      // another, so a grid settles row by row instead of popping as one block.
-      // The attribute value is the gap in ms between siblings.
-      var revealEls = document.querySelectorAll('.reveal');
-      document.querySelectorAll('[data-reveal-stagger]').forEach(function (group) {
-        var step = parseInt(group.getAttribute('data-reveal-stagger'), 10);
-        if (!(step > 0)) step = 90;
-        group.querySelectorAll('.reveal').forEach(function (el, i) {
-          el.style.setProperty('--reveal-delay', (i * step) + 'ms');
-        });
-      });
-
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
       function revealAll() {
-        revealEls.forEach(function (el) { el.classList.add('visible'); });
+        revealEls.forEach(function (el) { el.classList.add('is-in'); });
       }
-
-      if (!prefersReduced && 'IntersectionObserver' in window) {
-        // A block is revealed once its top edge crosses REVEAL_LINE — 88% of
-        // the viewport. Expressed to the observer as threshold 0 plus a
-        // negative bottom margin rather than as a ratio: a ratio trigger is a
-        // function of element height, so a block taller than the viewport can
-        // never reach it. This way every block fires at the same moment, far
-        // enough inside the fold that the motion is seen, not already over.
-        var REVEAL_LINE = 0.88;
-        var pending = Array.prototype.slice.call(revealEls);
-
-        var observer = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-              observer.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0, rootMargin: '0px 0px -' + ((1 - REVEAL_LINE) * 100) + '% 0px' });
-
-        pending.forEach(function (el) {
-          // A `display: contents` element generates no box, so it can neither
-          // be faded nor moved and the observer would never report it — a
-          // reveal placed there is silently dead. .product-ledger is exactly
-          // that at this breakpoint, which is why its rows carry the class.
-          if (getComputedStyle(el).display === 'contents') {
-            el.classList.add('visible');
-            return;
-          }
-          observer.observe(el);
-        });
-
-        // The observer alone is not enough. An element that ends up entirely
-        // ABOVE the viewport after an instant jump — anchor nav, a scroll
-        // position restored on reload, a deep link — never intersects, so it
-        // would sit at opacity 0 for the rest of the session. This sweep
-        // reveals anything already at or past the line, and unbinds itself
-        // once nothing is left hidden, so it costs nothing after the first
-        // full read of the page.
-        var sweepFrame = 0;
-        function sweep() {
-          sweepFrame = 0;
-          var line = window.innerHeight * REVEAL_LINE;
-          pending = pending.filter(function (el) {
-            if (el.classList.contains('visible')) return false;
-            if (el.getBoundingClientRect().top >= line) return true;
-            el.classList.add('visible');
-            observer.unobserve(el);
-            return false;
-          });
-          if (!pending.length) {
-            window.removeEventListener('scroll', requestSweep);
-            window.removeEventListener('resize', requestSweep);
-          }
-        }
-        function requestSweep() {
-          if (sweepFrame) return;
-          sweepFrame = requestAnimationFrame(sweep);
-          // rAF delivery stops in a throttled or background tab, and it is not
-          // the thing guaranteeing correctness here — the sweep is. So a timer
-          // takes over if the frame never arrives.
-          window.setTimeout(function () {
-            if (!sweepFrame) return;
-            cancelAnimationFrame(sweepFrame);
-            sweep();
-          }, 150);
-        }
-        window.addEventListener('scroll', requestSweep, { passive: true });
-        window.addEventListener('resize', requestSweep, { passive: true });
-        sweep();
-      } else {
+      if (reduced || !('IntersectionObserver' in window)) {
         revealAll();
+        return;
       }
-
-      // Scrollspy: activate nav link for the section currently in the reading zone
-      if ('IntersectionObserver' in window) {
-        var spyLinks = {};
-        navLinks.querySelectorAll('a[href^="#"]').forEach(function (a) {
-          spyLinks[a.getAttribute('href').slice(1)] = a;
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-in');
+          observer.unobserve(entry.target);
         });
-
-        function clearSpyActive() {
-          Object.keys(spyLinks).forEach(function (id) {
-            spyLinks[id].classList.remove('is-active');
-          });
-        }
-
-        var spyObserver = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            clearSpyActive();
-            var a = spyLinks[entry.target.id];
-            if (a) a.classList.add('is-active');
-          });
-        }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
-
-        Object.keys(spyLinks).forEach(function (id) {
-          var el = document.getElementById(id);
-          if (el) spyObserver.observe(el);
+      }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+      revealEls.forEach(function (el) { observer.observe(el); });
+      function sweep() {
+        var line = window.innerHeight * 0.92;
+        revealEls.forEach(function (el) {
+          if (el.classList.contains('is-in')) return;
+          if (el.getBoundingClientRect().top < line) {
+            el.classList.add('is-in');
+            observer.unobserve(el);
+          }
         });
       }
-
-      // At phone width the trends drawing is a scrollport. Open it on the
-      // numbers: the card panel above is what a visitor scrolls up to find,
-      // not what this section is arguing. No-op at any wider size, where the
-      // frame shows everything at once and nothing overflows.
-      var shotScroller = document.querySelector('.shot__body');
-      var shotAnchor = document.querySelector('.shot__panel--stats');
-      if (shotScroller && shotAnchor) {
-        var openShotOnStats = function () {
-          if (shotScroller.scrollHeight <= shotScroller.clientHeight) return;
-          var delta = shotAnchor.getBoundingClientRect().top - shotScroller.getBoundingClientRect().top;
-          shotScroller.scrollTop += delta - Math.round(shotScroller.clientHeight * 0.05);
-        };
-        openShotOnStats();
-        // A resize can cross the breakpoint and reset the offset to zero;
-        // reposition only in that case, never while someone is reading it.
-        window.addEventListener('resize', function () {
-          if (shotScroller.scrollTop === 0) openShotOnStats();
-        }, { passive: true });
-      }
+      window.addEventListener('scroll', sweep, { passive: true });
+      window.addEventListener('resize', sweep, { passive: true });
+      sweep();
     })();
   </script>
 </body>
