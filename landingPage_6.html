@@ -96,14 +96,18 @@
       --up: hsl(124 60% 60%);
       --gut: 16px;
       --nav-h: 56px;
-      --z-hero: .64;
+      --z-hero: .58;
+      --z-lap: .40;
       --font: 'Google Sans', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     }
     @media (min-width: 768px) {
-      :root { --gut: 32px; --z-hero: .78; }
+      :root { --gut: 32px; --z-hero: .56; --z-lap: .48; }
+    }
+    @media (min-width: 980px) {
+      :root { --z-hero: .64; --z-lap: .58; }
     }
     @media (min-width: 1200px) {
-      :root { --gut: 48px; --z-hero: .9; }
+      :root { --gut: 48px; --z-hero: .70; --z-lap: .74; }
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -345,8 +349,34 @@
     .stage--hero .crop {
       -webkit-mask-image: linear-gradient(#000 82%, transparent);
       mask-image: linear-gradient(#000 82%, transparent);
+      z-index: 2;
+      margin-bottom: 0;
     }
     .crop > .phone { zoom: var(--z); }
+
+    .devices {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: min(1180px, 100%);
+      padding-inline: var(--gut);
+    }
+    .laptop-crop {
+      position: relative;
+      z-index: 1;
+      width: calc(920px * var(--z-lap));
+      height: calc(620px * var(--z-lap));
+      overflow: hidden;
+      flex: none;
+      margin-left: calc(-28px * var(--z-lap));
+      -webkit-mask-image: linear-gradient(#000 88%, transparent);
+      mask-image: linear-gradient(#000 88%, transparent);
+    }
+    .laptop-crop > .laptop { zoom: var(--z-lap); }
+    @media (max-width: 767px) {
+      .laptop-crop { display: none; }
+    }
 
     .footer {
       border-top: 1px solid var(--line);
@@ -472,6 +502,128 @@
       border-radius: 999px;
       padding: 5px 10px;
     }
+
+    .laptop {
+      position: relative;
+      width: 920px;
+      height: 612px;
+      flex: none;
+      color: #fff;
+      text-align: left;
+      letter-spacing: 0;
+    }
+    .laptop * { box-sizing: border-box; }
+    .laptop-lid {
+      height: 574px;
+      padding: 14px 14px 18px;
+      border-radius: 18px 18px 8px 8px;
+      background: linear-gradient(160deg, #2a2c31, #121316 48%, #1c1e22);
+      box-shadow: 0 0 0 1px #3c3e44 inset, 0 40px 90px rgba(0,0,0,.62);
+    }
+    .laptop-cam {
+      width: 8px;
+      height: 8px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: #0a0a09;
+      box-shadow: 0 0 0 1px #3a3d44;
+    }
+    .laptop-screen {
+      height: calc(100% - 16px);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0c0d10;
+    }
+    .laptop-base {
+      position: relative;
+      height: 18px;
+      margin: 0 -28px;
+      border-radius: 0 0 14px 14px;
+      background: linear-gradient(#3a3d44, #1a1c20);
+      box-shadow: 0 10px 24px rgba(0,0,0,.45);
+    }
+    .laptop-base::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      width: 92px;
+      height: 6px;
+      margin-left: -46px;
+      border-radius: 0 0 6px 6px;
+      background: #0f1013;
+    }
+    .desk { height: 100%; display: flex; flex-direction: column; }
+    .desk-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 52px;
+      padding: 0 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: #101217;
+    }
+    .desk-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #fff;
+      color: #0a0a09;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .desk-title { font-size: 14px; font-weight: 500; }
+    .desk-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 0;
+    }
+    .desk-card {
+      position: relative;
+      overflow: hidden;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+    .desk-card__bg {
+      position: absolute;
+      inset: -18%;
+      background: center/cover no-repeat;
+      filter: blur(26px) saturate(1.1);
+      transform: scale(1.12);
+    }
+    .desk-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(transparent 42%, #0c0d10 100%);
+    }
+    .desk-card img {
+      position: relative;
+      z-index: 1;
+      width: 188px;
+      height: auto;
+      margin: 36px auto 0;
+      box-shadow: 0 18px 36px rgba(0,0,0,.45);
+    }
+    .desk-meta { position: relative; z-index: 1; padding: 14px 22px 0; }
+    .desk-panel { padding: 22px 24px 0; }
+    .desk-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .desk-stat {
+      padding: 12px 12px 10px;
+      border-radius: 12px;
+      background: #14161b;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .desk-stat span { display: block; font-size: 11px; color: var(--muted); }
+    .desk-stat strong { display: block; margin-top: 4px; font-size: 16px; font-variant-numeric: tabular-nums; }
+    .desk .chart { height: 168px; margin-top: 18px; }
   </style>
 </head>
 <body>
@@ -509,7 +661,8 @@
       </div>
 
       <figure class="stage stage--hero">
-        <div class="crop" style="--z:var(--z-hero);--crop:1">
+        <div class="devices">
+        <div class="crop" style="--z:var(--z-hero);--crop:.78">
           <div class="phone" role="img" aria-label="卡片雲查價畫面示意：湊友希那 SSP，含範例價格與走勢">
             <div class="island"></div>
             <div class="screen">
@@ -536,6 +689,49 @@
               </div>
             </div>
           </div>
+        </div>
+        <div class="laptop-crop">
+          <div class="laptop" role="img" aria-label="卡片雲桌機查價畫面示意：湊友希那 SSP，含範例價格與走勢">
+            <div class="laptop-lid">
+              <div class="laptop-cam" aria-hidden="true"></div>
+              <div class="laptop-screen">
+                <div class="desk">
+                  <div class="desk-bar">
+                    <span class="desk-mark" aria-hidden="true">卡</span>
+                    <span class="desk-title">卡片雲</span>
+                  </div>
+                  <div class="desk-body">
+                    <div class="desk-card">
+                      <div class="desk-card__bg" style="background-image:url('assets/landing-page/bd_w54_070ssp.png')"></div>
+                      <img src="assets/landing-page/bd_w54_070ssp.png" alt="" width="400" height="558" decoding="async">
+                      <div class="desk-meta">
+                        <div class="kicker">BanG Dream! · BD/W54-070SSP</div>
+                        <div class="card-name">湊友希那</div>
+                        <div class="card-sub">SSP · 範例資料</div>
+                      </div>
+                    </div>
+                    <div class="desk-panel">
+                      <div class="price-label">目前價格</div>
+                      <div class="price-figure">¥12,800</div>
+                      <div class="change up">+¥1,150（9.9%）近 30 天</div>
+                      <div class="desk-stats">
+                        <div class="desk-stat"><span>當月最高</span><strong>¥13,400</strong></div>
+                        <div class="desk-stat"><span>當月最低</span><strong>¥11,200</strong></div>
+                        <div class="desk-stat"><span>近 7 天</span><strong class="up">+2.4%</strong></div>
+                      </div>
+                      <svg class="chart" viewBox="0 0 520 168" aria-hidden="true">
+                        <path d="M0 118 C50 112, 90 126, 140 98 S230 62, 290 74 S390 36, 520 28" fill="none" stroke="#b9b6e9" stroke-width="2.6"/>
+                        <path d="M0 118 C50 112, 90 126, 140 98 S230 62, 290 74 S390 36, 520 28 L520 168 L0 168 Z" fill="rgba(185,182,233,.12)"/>
+                      </svg>
+                      <div class="periods"><span>7D</span><span class="is-on">30D</span><span>90D</span><span>1Y</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="laptop-base" aria-hidden="true"></div>
+          </div>
+        </div>
         </div>
         <figcaption class="type-fine">介面示意，卡片與數值為範例，非即時報價。</figcaption>
       </figure>
