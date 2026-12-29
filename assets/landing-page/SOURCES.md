@@ -20,3 +20,10 @@ project interface screenshots, not live market quotes. Their original capture
 date is unknown. This page labels them as a screenshot. The former search and
 decks screenshots were removed from this page because they depicted a different
 interface, not the labeled destinations.
+
+## Landing Page 6
+
+| Local File | Original Source | Changes |
+| --- | --- | --- |
+| osk_s133_007sp.webp | https://imgs.devilfox.net/ws/osk_s133/osk_s133_007sp.png | Retrieved 2026-12-29. Resized to 320 x 447 and converted to WebP; SAMPLE mark retained. |
+| logo-mark.png | dist/img/logo.png | Cropped, resized to 240 x 175, and recolored for the dark landing background. |
