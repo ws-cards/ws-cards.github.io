@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta property="og:site_name" content="卡片雲">
   <meta property="og:locale" content="zh_TW">
-  <meta property="og:title" content="卡片雲 | 卡牌資訊一站整合">
+  <meta property="og:title" content="卡片雲 | 卡牌價格與庫存趨勢">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="查價、牌組、漲幅、庫存一站整合。WS 卡牌玩家的實用小工具。">
+  <meta property="og:description" content="輸入卡號或作品名稱，查看卡片的價格走勢與庫存變化。目前支援 Weiss Schwarz、Weiss Schwarz Rose。">
   <meta property="og:image" content="https://ws-cards.cloud/assets/og-cover.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -15,15 +15,15 @@
   <meta property="og:image:alt" content="卡片雲 — 卡牌玩家查價的新方式">
   <meta property="og:url" content="https://ws-cards.cloud">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="卡片雲 | 卡牌資訊一站整合">
-  <meta name="twitter:description" content="查價、牌組、漲幅、庫存一站整合。WS 卡牌玩家的實用小工具。">
+  <meta name="twitter:title" content="卡片雲 | 卡牌價格與庫存趨勢">
+  <meta name="twitter:description" content="輸入卡號或作品名稱，查看卡片的價格走勢與庫存變化。目前支援 Weiss Schwarz、Weiss Schwarz Rose。">
   <meta name="twitter:image" content="https://ws-cards.cloud/assets/og-cover.png">
   <meta name="twitter:image:alt" content="卡片雲 — 卡牌玩家查價的新方式">
-  <title>卡片雲 | 卡牌資訊一站整合</title>
-  <meta name="description" content="查價、牌組、漲幅、庫存一站整合。WS 卡牌玩家的實用小工具。">
+  <title>卡片雲 | 卡牌價格與庫存趨勢</title>
+  <meta name="description" content="輸入卡號或作品名稱，查看卡片的價格走勢與庫存變化。目前支援 Weiss Schwarz、Weiss Schwarz Rose。">
   <meta name="theme-color" content="#0c0b09">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-  <meta name="keywords" content="WS卡牌, 查價, 卡片搜尋, 牌組, 漲幅排行, Weiss Schwarz">
+  <meta name="keywords" content="卡牌價格, 庫存趨勢, 卡號查詢, 查價, Weiss Schwarz, Weiss Schwarz Rose, WS, WSR">
   <meta name="author" content="ws-cards devilFox">
   <link rel="canonical" href="https://ws-cards.cloud/">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -35,10 +35,10 @@
       "@type": "WebSite",
       "name": "卡片雲",
       "url": "https://ws-cards.cloud/",
-      "description": "查價、牌組、漲幅、庫存一站整合。WS 卡牌玩家的實用小工具。",
+      "description": "輸入卡號或作品名稱，查看卡片的價格走勢與庫存變化。目前支援 Weiss Schwarz、Weiss Schwarz Rose。",
       "potentialAction": {
         "@type": "SearchAction",
-        "target": "https://ws-cards.cloud/searchCard.html?q={search_term_string}",
+        "target": "https://ws-cards.cloud/line_test_v102.html?q={search_term_string}",
         "query-input": "required name=search_term_string"
       }
     }
@@ -196,17 +196,6 @@
       white-space: nowrap;
       transition: background-color .2s, color .2s, border-color .2s;
     }
-    .pill--store {
-      height: 46px;
-      padding: 0 26px;
-      font-size: 16px;
-      background: var(--ivory);
-      color: var(--ink);
-    }
-    .pill--store .ico { font-size: 14px; }
-    @media (min-width: 768px) {
-      .pill--store { height: 48px; padding: 0 30px; }
-    }
     .pill--nav {
       height: 34px;
       padding: 0 16px;
@@ -217,16 +206,82 @@
     .pill--nav::before { content: ""; position: absolute; inset: -6px -2px; }
     .pill--nav .ico { font-size: 12px; }
     @media (hover: hover) {
-      .pill--store:hover { background: var(--gold); }
       .pill--nav:hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }
     }
-    .stores {
+    .search-area {
+      max-width: 600px;
+      margin: 18px auto 0;
+    }
+    .search-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 5px 5px 18px;
+      border: 1px solid rgba(208,178,122,.4);
+      border-radius: 999px;
+      background: rgba(241,236,226,.06);
+      transition: border-color .2s, background-color .2s;
+    }
+    .search-form:focus-within { border-color: var(--gold); background: rgba(241,236,226,.1); }
+    .search-form > .ico { font-size: 14px; color: var(--gold); }
+    .search-form input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ivory);
+      font: 400 16px var(--font);
+    }
+    .search-form input::placeholder { color: var(--dim); }
+    .search-form input::-webkit-search-cancel-button { -webkit-appearance: none; }
+    .search-submit {
+      flex: none;
+      height: 40px;
+      padding: 0 20px;
+      border: 0;
+      background: var(--ivory);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 15px;
+      cursor: pointer;
+    }
+    @media (hover: hover) { .search-submit:hover { background: var(--gold); } }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .games {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: center;
-      gap: 12px;
-      margin-top: 20px;
+      gap: 6px 8px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--dim);
     }
+    .game-list { display: contents; }
+    .game-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 0 12px;
+      border: 1px solid rgba(241,236,226,.16);
+      border-radius: 999px;
+      color: var(--paper);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color .2s, color .2s;
+    }
+    .game-chip .ico { font-size: 10px; color: var(--gold); }
+    .game-chip:hover { border-color: var(--gold); color: var(--gold); }
 
     .nav {
       position: sticky;
@@ -293,7 +348,7 @@
     .type-kicker > span:not(.brand-rule) { margin-right: -.32em; }
     .type-title {
       font-family: var(--heading);
-      font-size: clamp(30px, 4.1vw, 58px);
+      font-size: clamp(28px, 4vw, 56px);
       font-weight: 700;
       line-height: 1.15;
       letter-spacing: .02em;
@@ -844,7 +899,7 @@
         卡片雲
       </a>
       <nav class="nav-links" aria-label="主要">
-        <a class="pill pill--nav" href="searchCard.html"><i class="ico" aria-hidden="true">&#xf002;</i>查價</a>
+        <a class="pill pill--nav" href="line_test_v102.html" data-price-link><i class="ico" aria-hidden="true">&#xf002;</i>查價</a>
       </nav>
     </div>
   </header>
@@ -854,11 +909,23 @@
       <div class="wrap">
         <h1 class="type-statement rise">
           <span class="type-kicker"><span class="brand-rule" aria-hidden="true"></span><span>卡片雲</span><span class="brand-rule" aria-hidden="true"></span></span>
-          <span class="type-title">WS 卡牌查價工具</span>
+          <span class="type-title">卡牌價格與庫存趨勢</span>
         </h1>
-        <p class="type-sub rise" style="--d:.12s">卡片價格、優勝牌組與市場漲幅，給 Weiss Schwarz 玩家的查詢工具。</p>
-        <div class="stores rise" style="--d:.24s">
-          <a class="pill pill--store" href="searchCard.html" data-track="hero_primary_cta"><i class="ico" aria-hidden="true">&#xf002;</i>開始查卡</a>
+        <p class="type-sub rise" style="--d:.12s">輸入卡號或作品名稱，查看卡片的價格走勢與庫存變化。</p>
+        <div class="search-area rise" style="--d:.24s">
+          <form class="search-form" id="card-search" action="line_test_v102.html" method="get" role="search">
+            <i class="ico" aria-hidden="true">&#xf002;</i>
+            <label class="sr-only" for="card-search-input">輸入卡號或作品名稱</label>
+            <input id="card-search-input" name="q" type="search" placeholder="例如 OSK/S133-007SP" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+            <button class="pill search-submit" type="submit">搜尋</button>
+          </form>
+          <nav class="games" aria-label="目前支援的卡牌遊戲">
+            <span>目前支援</span>
+            <ul class="game-list" id="game-list">
+              <li><a class="game-chip" href="line_test_v102.html?game=ws">Weiss Schwarz<i class="ico" aria-hidden="true">&#xf061;</i></a></li>
+              <li><a class="game-chip" href="line_test_v102.html?game=wsr">Weiss Schwarz Rose<i class="ico" aria-hidden="true">&#xf061;</i></a></li>
+            </ul>
+          </nav>
         </div>
       </div>
 
@@ -995,9 +1062,9 @@
 
       <div class="wrap features">
         <ul class="features-list" aria-label="查價頁內容">
-          <li class="feature"><i class="ico" aria-hidden="true">&#xf201;</i><h2>價格走勢</h2><p>查看最新售價、近 30 日高低價與近 7 日漲跌，走勢可切換近一個月到近一年。</p></li>
-          <li class="feature"><i class="ico" aria-hidden="true">&#xf468;</i><h2>庫存走勢</h2><p>同一張卡的庫存數量變化，也能依相同的時間範圍查看。</p></li>
-          <li class="feature"><i class="ico" aria-hidden="true">&#xf05a;</i><h2>卡片資訊</h2><p>稀有度、顏色、等級、效果等資料與卡面預覽，並可切換同卡的其他稀有度。</p></li>
+          <li class="feature"><i class="ico" aria-hidden="true">&#xf201;</i><h2>價格走勢</h2><p>查看卡片的最新售價與漲跌，並追蹤價格隨時間的變化。</p></li>
+          <li class="feature"><i class="ico" aria-hidden="true">&#xf468;</i><h2>庫存走勢</h2><p>查看同一張卡的庫存數量如何變化。</p></li>
+          <li class="feature"><i class="ico" aria-hidden="true">&#xf05a;</i><h2>卡片資訊</h2><p>查看卡面、稀有度、效果與同卡的其他版本。</p></li>
         </ul>
       </div>
     </section>
@@ -1015,15 +1082,50 @@
         <a role="link" aria-disabled="true">漲幅排行<span class="footer-soon">即將推出</span></a>
         <a href="line_test_v103.html" data-track="footer_stock_link">卡片與庫存趨勢</a>
       </nav>
-      <p class="disclaimer">卡片雲是玩家製作的非官方資訊工具，提供 Weiss Schwarz 卡片價格、牌組與市場資料整理。卡片名稱、圖像及相關商標之權利屬於各自權利人。本站僅供資訊參考，價格與庫存可能隨時變動，實際交易資訊請以賣場為準。</p>
+      <p class="disclaimer">卡片雲是玩家製作的非官方資訊工具，提供收錄之卡牌遊戲（目前支援<span id="game-names"> Weiss Schwarz、Weiss Schwarz Rose</span>）的價格與庫存資料整理。卡片名稱、圖像及相關商標之權利屬於各自權利人。本站僅供資訊參考，價格與庫存可能隨時變動，實際交易資訊請以賣場為準。</p>
     </div>
   </footer>
 
+  <script src="assets/js/ws-games.js"></script>
   <script>
     (function () {
       'use strict';
 
       var dataLayer = window.dataLayer = window.dataLayer || [];
+
+      var games = window.WsGames ? WsGames.enabled() : [];
+      if (games.length) {
+        var list = document.getElementById('game-list');
+        var template = list.querySelector('.game-chip');
+        list.textContent = '';
+        games.forEach(function (game) {
+          var item = document.createElement('li');
+          var chip = template.cloneNode(true);
+          chip.href = WsGames.url(game);
+          chip.firstChild.nodeValue = game.name;
+          item.appendChild(chip);
+          list.appendChild(item);
+        });
+        document.getElementById('game-names').textContent = ' ' + WsGames.names();
+        var home = WsGames.url(games[0]);
+        document.querySelectorAll('[data-price-link]').forEach(function (link) { link.href = home; });
+
+        var form = document.getElementById('card-search');
+        var input = document.getElementById('card-search-input');
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var query = input.value.trim();
+          var card = WsGames.normalizeCard(query);
+          var game = WsGames.forCard(query);
+          var target;
+          if (game) target = WsGames.url(game, { card: card });
+          else if (query) target = WsGames.url(games[0], { q: query });
+          else target = home;
+          dataLayer.push({ event: 'cta_click', page: 'landingPage_6', target: 'hero_search', href: target, timestamp: Date.now() });
+          window.location.href = target;
+        });
+      }
+
       document.querySelectorAll('[data-track]').forEach(function (el) {
         el.addEventListener('click', function () {
           dataLayer.push({

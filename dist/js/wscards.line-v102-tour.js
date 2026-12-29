@@ -360,8 +360,11 @@
         }
     }
 
+    // 從首頁帶入搜尋字詞時先顯示搜尋結果，教學留到下次進站。
+    var arrivedWithSearch = /[?&]q=[^&]+/.test(window.location.search);
+
     function maybeAutoStart() {
-        if (hasSeenTour() || active) return;
+        if (hasSeenTour() || active || arrivedWithSearch) return;
         if (!pageIsReady()) {
             startTimer = window.setTimeout(maybeAutoStart, 200);
             return;
