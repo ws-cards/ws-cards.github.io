@@ -559,6 +559,14 @@
     });
   }
 
+  // 側邊選單的各遊戲查價入口由共用清單產生。
+  if (!window.WsGames && !document.querySelector('script[src*="assets/js/ws-games.js"]')) {
+    var gamesScript = document.createElement('script');
+    gamesScript.src = '/assets/js/ws-games.js';
+    gamesScript.async = false;
+    document.head.appendChild(gamesScript);
+  }
+
   fetch(templatePath)
     .then(function (response) {
       if (!response.ok) throw new Error('Navbar template request failed: ' + response.status);

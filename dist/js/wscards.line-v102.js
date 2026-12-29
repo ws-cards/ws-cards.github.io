@@ -245,6 +245,152 @@ function searchCardNumberFromUrl() {
     searchByCardNumber(cardNumber);
 }
 
+// ====================================================
+// 遊戲切換：清單來自 assets/js/ws-games.js
+// ====================================================
+var _pageGames = window.WsGames ? WsGames.onPage('line_test_v102.html') : [];
+var _activeGame = null;
+var _holdScrollForGameSwitch = false;
+var _gameSwitchCascade = false;
+
+function pageGame(game) {
+    return game && _pageGames.indexOf(game) !== -1 ? game : null;
+}
+
+function gameForStandardOption(option) {
+    var group = option && option.parentNode;
+    if (!group || group.tagName !== 'OPTGROUP' || isCascadePlaceholderValue(option.value)) return null;
+    for (var i = 0; i < _pageGames.length; i++) {
+        if ((_pageGames[i].seriesGroups || []).indexOf(group.id) !== -1) return _pageGames[i];
+    }
+    return null;
+}
+
+function setActiveGame(game) {
+    if (!game || game === _activeGame) return;
+    var switched = !!_activeGame;
+    _activeGame = game;
+
+    if (switched && window.history && history.replaceState) {
+        var here = new URL(location.href);
+        var linked = here.searchParams.get('card') || here.searchParams.get('cardno');
+        if (linked && WsGames.forProduct(linked.replace(/_/g, '/')) !== game) {
+            here.searchParams.delete('card');
+            here.searchParams.delete('cardno');
+        }
+        here.searchParams.set('game', game.id);
+        history.replaceState(history.state, '', here.pathname + here.search + here.hash);
+    }
+
+    var select = document.getElementById('cardStandard');
+    if (select) {
+        _pageGames.forEach(function(item) {
+            (item.seriesGroups || []).forEach(function(id) {
+                var group = document.getElementById(id);
+                if (group) group.hidden = item !== game;
+            });
+        });
+        // 換掉遊戲後，前一個遊戲的作品系列不能留在選單上。
+        var current = gameForStandardOption(select.options[select.selectedIndex]);
+        if (current && current !== game) {
+            var placeholder = document.getElementById('notuse');
+            if (placeholder) placeholder.selected = true;
+        }
+        refreshFancySelect(select);
+    }
+
+    document.querySelectorAll('#lineGameSwitch [data-game]').forEach(function(link) {
+        var on = link.getAttribute('data-game') === game.id;
+        link.classList.toggle('is-active', on);
+        if (on) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+    });
+
+    var input = document.getElementById('xxxx');
+    if (input && game.placeholder) input.placeholder = game.placeholder;
+    document.title = '各卡號漲幅趨勢（' + game.code + '）｜WS-Cards 卡片雲';
+    WsGames.renderMenu();
+    WsGames.setActiveMenu(game.id);
+}
+
+function switchGame(game) {
+    if (!game || game === _activeGame) return;
+    setActiveGame(game);
+    if (window.history && history.replaceState) {
+        history.replaceState(history.state, '', WsGames.url(game));
+    }
+    closeMobileSearchOverlay();
+    suppressSuggestionsAfterSelect();
+    _clearCardAutoSearchTimer();
+    $input.val('');
+    _lastSearchedValue = '';
+    if (game.defaultCard) {
+        _holdScrollForGameSwitch = true;
+        searchByCardNumber(game.defaultCard);
+        _holdScrollForGameSwitch = false;
+    } else {
+        resetCardNumberWaiting();
+        fetchCardTitleData().then(function(data) {
+            if (data) populateCardTitleOptions(data, null);
+        });
+    }
+}
+
+function initGameSwitch() {
+    var host = document.getElementById('lineGameSwitch');
+    if (!host || !_pageGames.length) return;
+
+    var games = WsGames.enabled();
+    games.forEach(function(game) {
+        var link = document.createElement('a');
+        link.className = 'line-game-switch-item';
+        link.href = WsGames.url(game);
+        link.setAttribute('data-game', game.id);
+        link.textContent = game.name;
+        if (pageGame(game)) {
+            link.addEventListener('click', function(event) {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                if (_isSearching) return;
+                switchGame(game);
+            });
+        }
+        host.appendChild(link);
+    });
+    host.hidden = games.length < 2;
+
+    var params = new URLSearchParams(window.location.search);
+    var card = (params.get('card') || params.get('cardno') || '').replace(/_/g, '/');
+    setActiveGame(pageGame(card && WsGames.forProduct(card.trim())) || pageGame(WsGames.get(params.get('game'))) || _pageGames[0]);
+}
+
+// 作品系列被其他路徑改到別的遊戲時，讓切換鈕跟著同步。
+document.getElementById('cardStandard').addEventListener('change', function() {
+    var game = gameForStandardOption(this.options[this.selectedIndex]);
+    if (game) setActiveGame(game);
+});
+
+initGameSwitch();
+
+function openSearchFromUrl(query) {
+    var input = document.getElementById('xxxx');
+    if (!input || !query) return;
+    input.value = query;
+    var started = false;
+    function reveal() {
+        if (started || !document.documentElement.classList.contains('page-ready')) return;
+        started = true;
+        observer.disconnect();
+        setTimeout(function() {
+            window.scrollTo(0, 0);
+            input.focus({ preventScroll: true });
+        }, 400);
+    }
+    var observer = new MutationObserver(reveal);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    reveal();
+}
+
 function showWsAlert(options) {
     var config = options || {};
     var customClass = Object.assign({}, config.customClass || {});
@@ -1229,6 +1375,10 @@ if (!cardParts) {
 
 console.log('卡號解析結果:', cardParts);
 
+if (window.WsGames && cardParts.prefix !== cardParts.series) {
+  setActiveGame(pageGame(WsGames.forProduct(cardParts.series)));
+}
+
 // 根據解析結果設置選擇器
 setSelectorsFromCardParts(cardParts);
 
@@ -1303,6 +1453,13 @@ return {
 * @param {object} cardParts - 解析後的卡號部分
 */
 async function setSelectorsFromCardParts(cardParts) {
+var holdScroll = _holdScrollForGameSwitch;
+_gameSwitchCascade = holdScroll;
+_holdScrollForGameSwitch = false;
+var revealResults = function() {
+  if (!holdScroll) { scrollToResults(); return; }
+  window.scrollTo(0, 0);
+};
 try {
 // 每個查不到的環節對讀者來說都是同一件事：這張卡查不到。
 // 所以不再播報內部步驟，只在真的失敗時說明原因與下一步。
@@ -1316,7 +1473,7 @@ var notFound = function(target) {
     }
     setSearchBusy(false);
     setTimeout(function() {
-        if (typeof scrollToResults === 'function') scrollToResults();
+        revealResults();
     }, 200);
 };
 
@@ -1401,7 +1558,7 @@ setSearchBusy(false);
 
 // 搜尋成功後平滑滾動到結果區域
 setTimeout(() => {
-    scrollToResults();
+    revealResults();
 }, 200); // 延遲一秒讓圖表載入完成	
 
 } catch (error) {
@@ -1410,6 +1567,7 @@ showSearchNotification('查詢時發生問題，請再試一次。', 'error');
 setSearchBusy(false);
 } finally {
 _programmaticCascade = false;
+_gameSwitchCascade = false;
 }
 }
 
@@ -1562,7 +1720,7 @@ function fetchCardTitleData() {
  * @param {object} cardsTitle - cardTitle.json
  * @param {string[]|null} filterPrefixes - 僅保留此前綴；null 表示全部
  */
-function populateCardTitleOptions(cardsTitle, filterPrefixes) {
+function populateCardTitleOptions(cardsTitle, filterPrefixes, allGames) {
     var selectTitle = document.getElementById('cardTitle');
     if (!selectTitle) return;
 
@@ -1576,6 +1734,9 @@ function populateCardTitleOptions(cardsTitle, filterPrefixes) {
             var keyStr = slash >= 0 ? key.substr(0, slash) : key;
             if (filterPrefixes && filterPrefixes.length) {
                 if (filterPrefixes.indexOf(keyStr) === -1) continue;
+            } else if (_activeGame && !allGames) {
+                var productGame = WsGames.forProduct(key);
+                if (productGame && productGame !== _activeGame) continue;
             }
             var option = document.createElement('option');
             option.setAttribute('value', key);
@@ -1753,6 +1914,25 @@ requestPrice.onload = function(){
     //loadCardData 預設
     loadCardData('BD/W54-070SSP');
     searchCardNumberFromUrl();
+    var urlParams = new URLSearchParams(window.location.search);
+    var urlQuery = (urlParams.get('q') || '').trim();
+    var hasUrlCard = !!(urlParams.get('card') || urlParams.get('cardno'));
+    if (!hasUrlCard && _activeGame && _activeGame.defaultCard && _activeGame.defaultCard !== 'BD/W54-070SSP') {
+        _holdScrollForGameSwitch = true;
+        searchByCardNumber(_activeGame.defaultCard);
+        _holdScrollForGameSwitch = false;
+    }
+    if (!hasUrlCard && urlQuery) {
+        if (_isSearching) {
+            var waitQuery = setInterval(function() {
+                if (_isSearching) return;
+                clearInterval(waitQuery);
+                openSearchFromUrl(urlQuery);
+            }, 100);
+        } else {
+            openSearchFromUrl(urlQuery);
+        }
+    }
     markPageLoad('price', '價格資料就緒');
 }
 requestPrice.onerror = function(){
@@ -3722,7 +3902,7 @@ function reGenTitle(){
     resetCardTitleReady();
     fetchCardTitleData().then(function(cardsTitle) {
         if (!cardsTitle) return;
-        populateCardTitleOptions(cardsTitle, null);
+        populateCardTitleOptions(cardsTitle, null, true);
     }).catch(function(err) {
         console.error('reGenTitle 載入失敗', err);
     });
@@ -3731,6 +3911,7 @@ var elementCardNumber = document.getElementById('cardNumber');
 if (elementCardNumber) {
 elementCardNumber.addEventListener('change', function() {
      window._hasUserModified = true;
+     if (_gameSwitchCascade) return;
      // 搜尋成功後平滑滾動到結果區域
     setTimeout(() => {
         scrollToResults();
@@ -7248,6 +7429,7 @@ function buildOptionsHtml(select) {
     for (var i = 0; i < children.length; i++) {
         var node = children[i];
         if (node.tagName === 'OPTGROUP') {
+            if (node.hidden) continue;
             var label = node.getAttribute('label') || '';
             if (label) {
                 html += '<div class="fancy-select-group" role="presentation">' + escapeHtml(label) + '</div>';
@@ -7287,6 +7469,7 @@ function optionsFingerprint(select) {
     for (var i = 0; i < children.length; i++) {
         var node = children[i];
         if (node.tagName === 'OPTGROUP') {
+            if (node.hidden) continue;
             parts.push('g:' + (node.getAttribute('label') || ''));
             var opts = node.children;
             for (var j = 0; j < opts.length; j++) {
