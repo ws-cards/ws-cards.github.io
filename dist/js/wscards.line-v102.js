@@ -2710,7 +2710,7 @@ function refreshResultIdentity() {
     }
 
     if (idPrice) {
-        idPrice.textContent = priceEl ? (priceEl.textContent || '--') : '--';
+        idPrice.textContent = summaryPriceText(priceEl);
     }
     if (idChange) {
         var changeText = changeEl ? (changeEl.textContent || '--') : '--';
@@ -2767,6 +2767,22 @@ function refreshResultIdentity() {
 }
 
 /**
+* 寫入價格摘要的最終值，並取消還在跑的數字滾動。
+* 滾動期間 textContent 是動畫中途的數字，其他地方要讀的是這裡記下的最終值。
+*/
+function setSummaryPrice(el, text) {
+    if (!el) return;
+    el.__wsRollToken = (el.__wsRollToken || 0) + 1;
+    el._summaryFinalText = text;
+    el.textContent = text;
+}
+
+function summaryPriceText(el) {
+    if (!el) return '--';
+    return el._summaryFinalText || el.textContent || '--';
+}
+
+/**
 * 更新價格摘要統計卡片
 * @param {Array} priceData - 價格資料陣列
 * 
@@ -2785,9 +2801,9 @@ var changeItem = summaryCard.querySelector('.price-summary-item.change');
 // 重置為預設狀態（無資料）
 function forceDefault() {
     summaryCard.style.display = 'block'; // 確保佔位存在，避免佈局抖動
-    if (elCurrent) elCurrent.textContent = '--';
-    if (elHigh) elHigh.textContent = '--';
-    if (elLow) elLow.textContent = '--';
+    setSummaryPrice(elCurrent, '--');
+    setSummaryPrice(elHigh, '--');
+    setSummaryPrice(elLow, '--');
     if (elChange) {
         elChange.textContent = '--';
         elChange.className = 'price-summary-value price-flat';
@@ -2872,15 +2888,15 @@ function setValueClass(el, baseClass) {
 }
 
 if (elCurrent) {
-    elCurrent.textContent = '¥' + currentPrice.toLocaleString();
+    setSummaryPrice(elCurrent, '¥' + currentPrice.toLocaleString());
     setValueClass(elCurrent, 'price-summary-value');
 }
 if (elHigh) {
-    elHigh.textContent = highPrice === null ? '--' : '¥' + highPrice.toLocaleString();
+    setSummaryPrice(elHigh, highPrice === null ? '--' : '¥' + highPrice.toLocaleString());
     setValueClass(elHigh, 'price-summary-value');
 }
 if (elLow) {
-    elLow.textContent = lowPrice === null ? '--' : '¥' + lowPrice.toLocaleString();
+    setSummaryPrice(elLow, lowPrice === null ? '--' : '¥' + lowPrice.toLocaleString());
     setValueClass(elLow, 'price-summary-value');
 }
 if (elChange) {
@@ -5618,9 +5634,9 @@ function generateStatsImage() {
     var seriesName = _selectedOptionLabel(cardTitleSelect);
 
     // 價格摘要資訊
-    var currentPrice = document.getElementById('summaryCurrentPrice') ? document.getElementById('summaryCurrentPrice').textContent : '--';
-    var highPrice = document.getElementById('summaryHighPrice') ? document.getElementById('summaryHighPrice').textContent : '--';
-    var lowPrice = document.getElementById('summaryLowPrice') ? document.getElementById('summaryLowPrice').textContent : '--';
+    var currentPrice = summaryPriceText(document.getElementById('summaryCurrentPrice'));
+    var highPrice = summaryPriceText(document.getElementById('summaryHighPrice'));
+    var lowPrice = summaryPriceText(document.getElementById('summaryLowPrice'));
     var changePercent = document.getElementById('summaryChangePercent') ? document.getElementById('summaryChangePercent').textContent : '--';
 
     // 額外卡片資訊（Header 2x2 卡 + 資訊 table）
@@ -6832,7 +6848,7 @@ return {
 
         function finish() {
             if (el.__wsRollToken !== token) return;
-            el.textContent = format(to);
+            el.textContent = el._summaryFinalText || format(to);
         }
 
         if (prefersReducedMotion() || !window.requestAnimationFrame || from === to) {
@@ -6874,7 +6890,7 @@ return {
     // 但答案其實是 ¥1,630」這種對不起來的情況。
     function numFrom(el) {
         if (!el) return null;
-        var raw = String(el.textContent || '').replace(/[^0-9.+-]/g, '');
+        var raw = String(el._summaryFinalText || el.textContent || '').replace(/[^0-9.+-]/g, '');
         if (!raw || raw === '-' || raw === '+') return null;
         var n = parseFloat(raw);
         return isNaN(n) ? null : n;
