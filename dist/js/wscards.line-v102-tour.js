@@ -171,7 +171,7 @@
         var left = (view.width - w) / 2;
 
         // 手機維持畫面置中；較寬的畫面讓說明卡貼著標示區
-        if (view.width > 640) {
+        if (view.width > 480) {
             var targetCenter = targetRect.left + holeW / 2;
             if (holeW >= view.width * 0.7) {
                 left = targetCenter - w / 2;
