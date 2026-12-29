@@ -162,15 +162,39 @@
         var gap = 12;
         var cardRect = card.getBoundingClientRect();
         var view = viewportBox();
-        var top = targetRect.bottom + gap;
-        if (top + cardRect.height > view.height - margin) {
-            top = targetRect.top - gap - cardRect.height;
+        var w = cardRect.width;
+        var h = cardRect.height;
+        var holeW = targetRect.right - targetRect.left;
+        var below = targetRect.bottom + gap;
+        var above = targetRect.top - gap - h;
+        var top = below + h <= view.height - margin ? below : above;
+        var left = (view.width - w) / 2;
+
+        // 手機維持畫面置中；較寬的畫面讓說明卡貼著標示區
+        if (view.width > 480) {
+            var targetCenter = targetRect.left + holeW / 2;
+            if (holeW >= view.width * 0.7) {
+                left = targetCenter - w / 2;
+            } else if (holeW >= w) {
+                // 標示區內容多半靠左，說明卡對齊其左緣
+                left = targetRect.left;
+            } else if (targetCenter > view.width / 2) {
+                left = targetRect.right - w;
+            } else {
+                left = targetRect.left;
+            }
+            // 上下都放不下時，改放在標示區側邊
+            if (top < margin) {
+                var sideLeft = targetRect.left - gap - w;
+                var sideRight = targetRect.right + gap;
+                if (targetCenter > view.width / 2 ? sideLeft >= margin : sideRight + w <= view.width - margin) {
+                    left = targetCenter > view.width / 2 ? sideLeft : sideRight;
+                    top = Math.min(Math.max(margin, targetRect.top), view.height - margin - h);
+                }
+            }
         }
-        if (top < margin) top = margin;
-        // 說明卡以畫面水平置中，避免跟著偏左或偏右的標示區歪掉
-        var left = (view.width - cardRect.width) / 2;
-        if (left < margin) left = margin;
-        if (left + cardRect.width > view.width - margin) left = view.width - margin - cardRect.width;
+        left = Math.max(margin, Math.min(left, view.width - margin - w));
+        top = Math.max(margin, Math.min(top, view.height - margin - h));
         card.style.top = Math.round(top) + 'px';
         card.style.left = Math.round(left) + 'px';
     }
